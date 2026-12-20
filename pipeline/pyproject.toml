@@ -1,0 +1,40 @@
+[project]
+name = "firstclear"
+version = "1.0.0"
+description = "Builds League of Legends scouting sheets, grades every line on the next match and keeps what holds."
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=2.0",
+    "orjson>=3.10",
+    "pillow>=11",
+    "polars>=1.20",
+    "pyarrow>=17",
+    "scipy>=1.14",
+    "zstandard>=0.23",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.8"]
+
+[project.scripts]
+firstclear = "firstclear.cli:main"
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["firstclear"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF", "N", "C4", "PT"]
+# en dashes and minus signs in texts are on purpose; zip(strict=) is used where lengths could differ
+ignore = ["RUF001", "RUF002", "RUF003", "B905", "N806", "N803"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

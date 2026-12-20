@@ -1,0 +1,71 @@
+# Working on First Clear
+
+Guidance for contributors and coding agents. Update this file when the workflow changes.
+
+## What this is
+
+A League of Legends scouting sheet that was checked against the next match. `pipeline/` (Python) writes every sheet as it looked the day
+before, and grades it. `web/` (plain JavaScript modules, no build step) shows it. Nothing runs on a server.
+
+## Hard rules
+
+1. **Never commit match data, never publish it.** Not the feeds, not tables made from them, not `web/data`, not `.judge-link.txt` or `sheets.fc`, not a screenshot of a real sheet. Tests and
+   pictures use the made-up league. The site with real sheets is for the judges only. See DATA.md.
+2. **No number without a check.** Whatever the app or a document claims is computed by `pipeline/firstclear/record.py` on matches the forecast
+   has not seen. After a change to a model run `firstclear record`, `firstclear check` and `firstclear docs`. The last one rewrites the numbers
+   that carry a source comment such as `22<!--=seasons.2026.all.sheet.claimed:pt-->`. Never type such a number by hand, a test compares them.
+3. **No look-ahead.** A sheet uses matches from earlier days only, and all games of a series have the day of the first one.
+   `tests/test_forecast.py` changes the future and fails if a forecast moves.
+4. **Try ideas on `firstclear trial`, not on the record.** The record is the exam. Whoever looks at it after every change fits the exam.
+5. **Three formulas exist twice** and must agree: pasted lines (`paste.py`, `shrink.js`), picks (`picks.py`, `picks.js`), the jungler
+   (`jungler.py`, `jungler.js`). After a change run `pytest tests/test_contract.py --write-contract` and `npm test`.
+6. **Never invent certainty.** A line gets a number only if its kind has a graded record. No win chances, no win rates: they do not come back. An idea has to
+   beat the rule of thumb in `record.py`, not only the raw sheet.
+7. **It is a tool for the day before.** No text may assume that somebody uses a screen or a printed page during a match.
+
+## Commands
+
+| | |
+| --- | --- |
+| App | `cd web && npm start` (needs nothing installed, falls back to the made-up league) |
+| Everything, web | `cd web && npm ci && npm run check && npm run e2e` |
+| Everything, pipeline | `cd pipeline && pip install -e '.[dev]' && ruff check . && ruff format --check . && pytest` |
+| Made-up league | `firstclear league` (writes `web/league`, half a minute) |
+| Is an idea better? | `firstclear trial` (two minutes, matches of 2025; `--keep` makes it the version to beat) |
+| Real sheets | `STL_DATA_DIR=... firstclear all` (needs the hackathon data, about eight minutes) |
+| The sheets of another team | `FIRSTCLEAR_TEAM="Karmine Corp" firstclear export` (after `firstclear all`) |
+| Numbers in the documents | `firstclear docs` |
+| A folder for a web host | `firstclear site` (made-up league, public), `firstclear site --for-the-judges` (encrypted real sheets, private, requires Node.js 22+) |
+
+Shared development configurations are in `.run/`. For the WebStorm command-line inspection, see [the inspection notes](docs/webstorm/README.md).
+
+## Where things are
+
+| | |
+| --- | --- |
+| `extract.py` | feeds to tables, the only module that knows GRID's event format |
+| `tables.py`, `rift.py` | games in order, positions once a second; the map in words |
+| `habits.py`, `history.py` | the 72 kinds of line, and what was known about them on a given day |
+| `engine.py`, `opponent.py`, `matchup.py` | the forecast: how much to believe, whom they play, and where that matters |
+| `picks.py`, `paste.py`, `jungler.py` | picks, lines a coach brings along, where the jungler is |
+| `sheets.py` | one sheet, and what happened to it |
+| `record.py`, `drafting.py`, `dropped.py`, `scores.py` | the score of everything, also of ideas that did not hold |
+| `export.py`, `site.py`, `docs.py`, `league.py`, `trial.py`, `picture.py` | files for the browser, the two sites, numbers in the documents, the made-up league, quick score, the map |
+| `web/js/model/` | reading a pasted sheet, the three formulas, what is left of a pool, the sentences. No DOM, unit tested |
+| `web/js/model/rehearsal.js`, `web/js/ui/rehearsal.js` | Distinct champion assignments and one-page rehearsal, using season counts only |
+| `web/js/model/depth.js`, `web/js/ui/depth.js` | Optional per-player history check across all ban trios and single denials, with hypothetical practice options |
+| `web/seal.js`, `web/js/sealed.js` | Package and open the private book. Test with the made-up league only |
+| `web/js/ui/` | the ring, the list it focuses, the evidence, charts, the Rift |
+| `web/js/pages/` | one file per page, called by the router in `main.js` |
+| `web/js/types.d.ts` | the files the pipeline writes, for the type checker |
+
+## Conventions
+
+* **Sharpness is evidence.** Blur means "do not plan on it" and nothing else. Amber is the other team, sky is ours. The pale part of a bar is what was
+  claimed, the full part what is expected or was delivered.
+* A distance from the league is in points. "League" is what an average team does now.
+* Words: plain, short, nothing a coach would not say. Sentence case, no capitals for emphasis, no marketing.
+* About players: "they", never a guess.
+* Python: ruff, 120 columns, docstrings say why. JavaScript: types in comments, checked by `tsc`; prettier; no dependency in the browser.
+* Everything works with the keyboard, on a phone and on a projector (sizes in rem, the root grows with the screen). `npm run e2e` runs axe on
+  every page in both colour themes.

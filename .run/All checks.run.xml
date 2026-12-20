@@ -1,0 +1,8 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="All checks" type="CompoundRunConfigurationType">
+    <toRun name="Pipeline tests" type="tests" />
+    <toRun name="Web checks" type="js.build_tools.npm" />
+    <toRun name="Browser tests" type="js.build_tools.npm" />
+    <method v="2" />
+  </configuration>
+</component>

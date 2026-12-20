@@ -1,0 +1,26 @@
+<problems is_local_tool="true">
+<problem>
+  <file>file://$PROJECT_DIR$/js/pages/draft.js</file>
+  <line>47</line>
+  <module>web</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/js/pages/draft.js" />
+  <problem_class id="CommaExpressionJS" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Comma expression</problem_class>
+  <description>Comma expression</description>
+  <highlighted_element>,</highlighted_element>
+  <language>JavaScript</language>
+  <offset>90</offset>
+  <length>1</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/js/pages/map.js</file>
+  <line>66</line>
+  <module>web</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/js/pages/map.js" />
+  <problem_class id="CommaExpressionJS" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Comma expression</problem_class>
+  <description>Comma expression</description>
+  <highlighted_element>,</highlighted_element>
+  <language>JavaScript</language>
+  <offset>16</offset>
+  <length>1</length>
+</problem>
+</problems>

@@ -1,0 +1,18 @@
+{
+ "matches": "2025-05-01 to 2025-07-20",
+ "loss": {
+  "bans against them": 0.28039,
+  "habits": 0.55232,
+  "opening bans": 0.26622,
+  "picks": 0.2934
+ },
+ "kept": {
+  "lines": 18769,
+  "claimed": 0.1014,
+  "delivered": 0.1043
+ },
+ "ten lines": {
+  "delivered": 0.1797,
+  "sheet": 0.1359
+ }
+}

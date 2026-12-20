@@ -1,0 +1,40 @@
+# Hackathon data is licensed: neither the feeds nor anything extracted from them may be committed.
+stl-hackathon-2026-grid-starter/
+*.zst
+*.jsonl
+*.parquet
+*.npy
+*.npz
+.cache/
+web/data
+web/data/
+
+# Working folder of the made-up league, and the folder for a web host
+.league/
+.site/
+.site-for-judges/
+.judge-link.txt
+*.fc
+
+# Python
+__pycache__/
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Node
+node_modules/
+web/test-results/
+web/playwright-report/
+
+# IDE: shared configuration is committed, personal state is not
+.idea/workspace.xml
+.idea/usage.statistics.xml
+.idea/shelf/
+.idea/dictionaries/
+.idea/dataSources.local.xml
+.idea/httpRequests/
+.air/worktrees/
+.air/index/
+.DS_Store

@@ -1,0 +1,14 @@
+<problems is_local_tool="true">
+<problem>
+  <file>file://$PROJECT_DIR$/js/pages/draft.js</file>
+  <line>374</line>
+  <module>web</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/js/pages/draft.js" />
+  <problem_class id="PointlessArithmeticExpressionJS" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Pointless arithmetic expression</problem_class>
+  <description>1 * rem can be replaced with rem</description>
+  <highlighted_element>1 * rem</highlighted_element>
+  <language>ECMAScript 6</language>
+  <offset>60</offset>
+  <length>7</length>
+</problem>
+</problems>

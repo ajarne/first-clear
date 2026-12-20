@@ -1,0 +1,15 @@
+{
+  "seed": 20261220,
+  "cases": 10000,
+  "assignments": 30135,
+  "legalAlternatives": 3227097,
+  "banSubsets": 37198,
+  "completeLineups": 827,
+  "noLineup": 1777,
+  "fullSizeCases": 7244,
+  "cascadingChanges": 5385,
+  "stressPools": 6496,
+  "stressTrios": 33694,
+  "stressDenials": 79416,
+  "stressAlternatives": 1264988
+}

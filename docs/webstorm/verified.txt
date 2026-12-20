@@ -1,0 +1,53 @@
+Starting up WebStorm 2026.3.2 (build WS-263.9005.87)…done.
+Inspecting with the 'Playbook' profile
+Analyzing code in …/js/main.js
+Analyzing code in …/js/pages/draft.js
+Analyzing code in …/js/model/rehearsal.js
+Analyzing code in …/js/ui/rehearsal.js
+Analyzing code in …/js/pages/map.js
+Done.
+Clear  CommaExpressionJS
+Clear  PointlessArithmeticExpressionJS
+Clear  JSIgnoredPromiseFromCall
+
+Later inspection · selected command-line output
+Starting up WebStorm 2026.3.2 (build WS-263.9005.87)…done.
+Inspecting with the 'Playbook' profile
+Scanning scope…
+Analyzing code in …/js/ui/chart.js
+Analyzing code in …/js/ui/lines.js
+Analyzing code in …/js/pages/yours.js
+Analyzing code in …/js/format.js
+Analyzing code in …/js/model/picks.js
+Analyzing code in …/js/ui/rehearsal.js
+Analyzing code in …/js/model/paste.js
+Analyzing code in …/js/dom.js
+Analyzing code in …/js/model/words.js
+Analyzing code in …/js/model/yours.js
+Analyzing code in …/js/ui/ring.js
+Analyzing code in …/js/sealed.js
+Analyzing code in …/js/main.js
+Analyzing code in …/js/model/champions.js
+Analyzing code in …/js/theme.js
+Analyzing code in …/js/memory.js
+Analyzing code in …/js/data.js
+Analyzing code in …/js/model/kinds.js
+Analyzing code in …/js/types.d.ts
+Analyzing code in …/js/model/pool.js
+Analyzing code in …/js/model/shrink.js
+Analyzing code in …/js/ui/depth.js
+Analyzing code in …/js/ui/controls.js
+Analyzing code in …/js/pages/print.js
+Analyzing code in …/js/model/rehearsal.js
+Analyzing code in …/js/model/depth.js
+Analyzing code in …/js/pages/draft.js
+Analyzing code in …/js/model/jungler.js
+Analyzing code in …/js/ui/rift.js
+Analyzing code in …/js/pages/sheet.js
+Analyzing code in …/js/ui/why.js
+Analyzing code in …/js/pages/record.js
+Analyzing code in …/js/pages/map.js
+Done.
+Clear  CommaExpressionJS
+Clear  PointlessArithmeticExpressionJS
+Clear  JSIgnoredPromiseFromCall

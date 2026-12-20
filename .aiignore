@@ -1,0 +1,8 @@
+web/data/
+.cache/
+.site-for-judges/
+.judge-link.txt
+*.fc
+*.zst
+*.parquet
+stl-hackathon-2026-grid-starter/

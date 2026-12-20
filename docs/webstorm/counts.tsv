@@ -1,0 +1,6 @@
+Inspection	First scan	After initial edits	Final scan
+CommaExpressionJS	2	0	0
+PointlessArithmeticExpressionJS	1	0	0
+JSIgnoredPromiseFromCall	1	0	0
+JSCommentMatchesSignature	102	2	0
+JSCheckFunctionSignatures	67	445	6

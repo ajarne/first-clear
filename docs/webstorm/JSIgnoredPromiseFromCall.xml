@@ -1,0 +1,14 @@
+<problems is_local_tool="true">
+<problem>
+  <file>file://$PROJECT_DIR$/js/main.js</file>
+  <line>194</line>
+  <module>web</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/js/main.js" />
+  <problem_class id="JSIgnoredPromiseFromCall" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Result of method call returning a promise is ignored</problem_class>
+  <description>Promise returned from route is ignored</description>
+  <highlighted_element>route</highlighted_element>
+  <language>JavaScript</language>
+  <offset>0</offset>
+  <length>5</length>
+</problem>
+</problems>
