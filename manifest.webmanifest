@@ -1,0 +1,10 @@
+{
+  "name": "First Clear",
+  "short_name": "First Clear",
+  "description": "A scouting sheet that was checked against the next match.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#1c242c",
+  "theme_color": "#1c242c",
+  "icons": [{ "src": "img/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

@@ -1,0 +1,437 @@
+// The draft of one team in a Fearless series: likely opening bans, and what each player has left.
+import { el, fill, svg } from "../dom.js";
+import { listed, percent, plural } from "../format.js";
+import { recall, remember } from "../memory.js";
+import { championFinder, plain } from "../model/champions.js";
+import { likelyPicks } from "../model/picks.js";
+import { rehearsal } from "../ui/rehearsal.js";
+import { partsOf } from "../model/words.js";
+import { apart, label, rule, scale, sized } from "../ui/chart.js";
+import { segmented, teamSwitch } from "../ui/controls.js";
+
+/** @import { Context } from "../main.js" */
+/** @import { Role, ScoreBook } from "../types" */
+
+const ROLES = /** @type {const} */ ({ top: "top", jng: "jungle", mid: "mid", bot: "bot", sup: "support" });
+const NAMES = 5;
+const PHASE_ONE = 6; // the first six bans
+
+/**
+ * @param {HTMLElement} root
+ * @param {Context} context
+ */
+export function draftPage(root, context) {
+  const { index, book, league, series, who, params, set } = context;
+  const team = series.teams[who].name;
+  const played = series.games.length;
+  const game = played ? Math.min(Math.max(Math.floor(Number(params.get("game")) || 1), 1), played) : 0;
+  const find = championFinder(index.champions);
+  const key = `gone ${series.id}`;
+  const year = Object.keys(book.seasons).sort().at(-1) ?? "";
+  const before = series.games
+    .slice(0, Math.max(game - 1, 0))
+    .flatMap((g) => g.draft.filter((a) => a[1] === "pick").map((a) => a[3]));
+  /** @type {string[]} */
+  let gone = played ? before : (recall(key) ?? []);
+  let shown = false;
+
+  const title = el("h1");
+  const lead = el("p.lead");
+  const chips = el("div.chips");
+  const bans = el("section.bans");
+  const picks = el("section.picks");
+  const leaves = el("section.leaves");
+  const drill = rehearsal(leaves, context);
+  const reveal = el(
+    "button.button",
+    {
+      type: "button",
+      "aria-pressed": "false",
+      onclick: () => {
+        shown = !shown;
+        reveal.setAttribute("aria-pressed", String(shown));
+        draw();
+      },
+    },
+    "Show what they did",
+  );
+
+  /** Which game it would be, if every earlier game took ten champions. */
+  const number = () => game || Math.min(5, Math.ceil(gone.length / 10) + 1);
+
+  function draw() {
+    title.textContent =
+      number() === 1
+        ? `What ${team} are likely to ban and pick`
+        : `What ${team} have left in game ${number()}`;
+    lead.textContent = gone.length
+      ? `Fearless draft: the ${plural(gone.length, "champion")} picked before ${gone.length === 1 ? "is" : "are"} gone for both teams.`
+      : "Fearless draft: a champion that was picked is gone for the rest of the series. In the first game everything is open." +
+        (played ? "" : " Play a series through: enter the picks you expect, and the lists follow.");
+    reveal.hidden = gone.join() !== before.join();
+    drawGone();
+    const likely = likelyBans();
+    drawBans(likely);
+    drawPicks();
+    drill.draw(
+      gone,
+      likely.map((b) => b.champion),
+      number(),
+      shown ? actualBans() : null,
+    );
+    roles.highlight();
+  }
+
+  function drawGone() {
+    const input = el("input", {
+      type: "text",
+      list: "champions",
+      placeholder: "Vi, Ahri, Jinx",
+      "aria-label": "Champions that are gone",
+      autocomplete: "off",
+    });
+    const add = () => {
+      const found = input.value
+        .split(/[,;\n\t/]+/)
+        .flatMap((text) => (text.trim() ? [find(text)?.champion ?? ""] : []));
+      input.setCustomValidity(found.includes("") || !found.length ? "Not a champion" : "");
+      if (!input.reportValidity()) return;
+      change([...new Set([...gone, ...found])]);
+      chips.querySelector("input")?.focus();
+    };
+    input.addEventListener("input", () => {
+      input.setCustomValidity("");
+      if (index.champions.some((c) => plain(c) === plain(input.value) && c === input.value)) add(); // taken from the list
+    });
+    fill(
+      chips,
+      el("span.name", null, number() === 1 ? "Gone" : `Gone before game ${number()}`),
+      gone.map((champion) =>
+        el(
+          "button.chip",
+          {
+            type: "button",
+            "aria-label": `${champion} is open again`,
+            onclick: () => change(gone.filter((c) => c !== champion)),
+          },
+          champion,
+        ),
+      ),
+      el(
+        "form",
+        {
+          onsubmit: (/** @type {Event} */ event) => {
+            event.preventDefault();
+            add();
+          },
+        },
+        input,
+        el("button.button", { type: "submit" }, "Add"),
+      ),
+      gone.join() !== (played ? before.join() : "")
+        ? el(
+            "button.link",
+            { type: "button", onclick: () => change(played ? before : []) },
+            played ? "As it was" : "Start again",
+          )
+        : null,
+    );
+  }
+
+  /** @param {string[]} next */
+  function change(next) {
+    gone = next;
+    if (!played) remember(key, gone);
+    if (shown) {
+      shown = false;
+      reveal.setAttribute("aria-pressed", "false");
+    }
+    draw();
+  }
+
+  const actions = played ? series.games[game - 1].draft : [];
+  const did = (/** @type {string} */ act, /** @type {(a: typeof actions[number]) => boolean} */ which) =>
+    actions.filter((a) => a[1] === act && a[2] === who && which(a));
+
+  const actualBans = () => did("ban", (a) => a[0] <= PHASE_ONE).map((a) => a[3]);
+
+  function likelyBans() {
+    const left = new Set(gone);
+    return series.sheets[who]
+      .map((line) => ({ line, parts: partsOf(line.id) }))
+      .filter(({ parts: [kind, champion] }) => kind === "ban1" && champion && !left.has(champion))
+      .sort((a, b) => b.line.expect - a.line.expect)
+      .slice(0, NAMES)
+      .map(({ line, parts }) => ({ champion: /** @type {string} */ (parts[1]), chance: line.expect }));
+  }
+
+  /** @param {{ champion: string, chance: number }[]} likely */
+  function drawBans(likely) {
+    const real = actualBans();
+    const caught = real.filter((c) => likely.some((l) => l.champion === c));
+    const score = book.bans[year].caught[league];
+    fill(
+      bans,
+      el("h2", null, "Opening bans"),
+      table(
+        ["", "played by", "games", "chance"],
+        likely.map(({ champion, chance }) => [
+          mark(shown && real.includes(champion), champion),
+          ...playedBy(champion),
+          chance,
+        ]),
+      ),
+      shown
+        ? el(
+            "p.result",
+            null,
+            real.length
+              ? `They banned ${listed(real)}. ${caught.length} of ${real.length} ${caught.length === 1 ? "is" : "are"} among the five.`
+              : "No ban is recorded.",
+          )
+        : el(
+            "p.small.quiet",
+            null,
+            `In the record five names like these catch ${score.ours.mean.toFixed(2)} of the three opening bans. The five most banned of the last ${index.rules.sheetGames} games catch ${score.last20.mean.toFixed(2)}.`,
+          ),
+    );
+  }
+
+  /**
+   * Who of the other team plays it, and how often?
+   * @param {string} champion
+   * @returns {[string, string]}
+   */
+  function playedBy(champion) {
+    const [most] = series.pools[1 - who]
+      .filter((p) => p.games[champion])
+      .sort((a, b) => b.games[champion] - a.games[champion]);
+    return most ? [most.name, String(most.games[champion])] : ["", ""];
+  }
+
+  function drawPicks() {
+    const left = new Set(gone);
+    const score = book.picks[league];
+    let hits = 0;
+    const columns = series.picks.players[who].map((player) => {
+      const role = /** @type {Role} */ (player.role);
+      const likely = likelyPicks(player, series.picks.roles[role], series.picks.trust, left, 1).slice(
+        0,
+        NAMES,
+      );
+      const real = did("pick", (a) => a[4] === role)[0]?.[3];
+      const hit = likely.some(([c]) => c === real);
+      if (hit) hits++;
+      const games = series.pools[who].find((p) => p.role === role)?.games ?? {};
+      return el(
+        "div",
+        null,
+        el("h3", null, player.name, el("span.quiet", null, ` ${ROLES[role]}`)),
+        table(
+          ["", "games", "chance"],
+          likely.map(([champion, chance]) => [
+            mark(shown && champion === real, champion),
+            String(games[champion] ?? 0),
+            chance,
+          ]),
+        ),
+        shown && real && !hit
+          ? el(
+              "p.small",
+              null,
+              mark(true, real),
+              el("span.quiet", null, ` ${plural(games[real] ?? 0, "game")} before`),
+            )
+          : null,
+      );
+    });
+    fill(
+      picks,
+      el("h2", null, "Likely picks"),
+      el("div.roles", null, columns),
+      shown
+        ? el(
+            "p.result",
+            null,
+            `${hits} of the five picks ${hits === 1 ? "is" : "are"} among the names above.`,
+          )
+        : el(
+            "p.small.quiet",
+            null,
+            `In the record the pick is one of these five names in ${percent(score.before_bans.both.mean)} of the cases, and in ${percent(score.bans_known.both.mean)} once the bans are known. Games: how often the player picked it this season.`,
+          ),
+    );
+  }
+
+  const order = el("section.order");
+  const roles = firstThree(order, book, year, team, series.firstThree[who], () => number() - 1);
+  fill(
+    root,
+    el(
+      "div.head",
+      null,
+      el("div.words", null, title, lead),
+      el(
+        "div.actions",
+        null,
+        teamSwitch(context),
+        played ? reveal : null,
+        el("button.button.main", { type: "button", onclick: drill.jump }, "Rehearse bans"),
+      ),
+    ),
+    played
+      ? segmented(
+          "Game",
+          series.games.map((_, i) => /** @type {[string, string]} */ ([String(i + 1), `Game ${i + 1}`])),
+          String(game),
+          (value) => set({ game: value === "1" ? null : value }),
+        )
+      : null,
+    chips,
+    el(
+      "datalist",
+      { id: "champions" },
+      index.champions.map((c) => el("option", { value: c })),
+    ),
+    el("div.board", null, bans, picks),
+    leaves,
+    order,
+  );
+  draw();
+  if (index.champions.includes(params.get("ban") ?? "")) drill.jump();
+  return roles.stop;
+}
+
+/**
+ * A name, with a filled dot if it really happened.
+ * @param {boolean} happened
+ * @param {string} champion
+ */
+const mark = (happened, champion) =>
+  el(
+    "span",
+    { class: happened ? "did" : "" },
+    happened ? el("i.mark.yes", { title: "This is what they did" }) : null,
+    champion,
+  );
+
+/**
+ * A small table. The last column is a chance and gets a bar behind the row.
+ * @param {string[]} heads
+ * @param {[HTMLElement, ...string[], number][]} rows
+ */
+function table(heads, rows) {
+  return el(
+    "table.chances",
+    null,
+    el(
+      "thead",
+      null,
+      el(
+        "tr",
+        null,
+        heads.map((h, i) => el("th", { scope: "col" }, h || (i ? "" : el("span.vh", null, "champion")))),
+      ),
+    ),
+    el(
+      "tbody",
+      null,
+      rows.map((row) => {
+        const chance = /** @type {number} */ (row.at(-1));
+        return el(
+          "tr",
+          { style: { "--chance": chance.toFixed(3) } },
+          row.slice(0, -1).map((cell) => el("td", null, cell)),
+          el("td", null, percent(chance)),
+        );
+      }),
+    ),
+  );
+}
+
+/**
+ * Which role do teams fix early? For all teams this is tested, for one team it is only its history.
+ * @param {HTMLElement} box
+ * @param {ScoreBook} book
+ * @param {string} year
+ * @param {string} team
+ * @param {Record<Role, [number, number][]>} own
+ * @param {() => number} now which game it is, 0 for the first
+ */
+function firstThree(box, book, year, team, own, now) {
+  const roles = /** @type {Role[]} */ (Object.keys(ROLES));
+  const all = book.fearless.first_three;
+  const steps = Object.keys(all.top.by_game);
+  const mover = roles.reduce((a, b) => (all[b].change.mean > all[a].change.mean ? b : a));
+  const shares = (/** @type {Role} */ r) => steps.map((s) => all[r].by_game[s].share);
+  const [first, last] = [shares(mover)[0], shares(mover).at(-1) ?? 0];
+  const chart = el("div.chart", {
+    role: "img",
+    "aria-label": roles.map((r) => `${ROLES[r]}: ${shares(r).map(percent).join(", ")}`).join("; "),
+  });
+  fill(
+    box,
+    el(
+      "div",
+      null,
+      el(
+        "h2",
+        null,
+        `${ROLES[mover] === "support" ? "Supports" : ROLES[mover]} move up as champions run out`,
+      ),
+      el(
+        "p",
+        null,
+        `In game one ${percent(first)} of the teams pick ${ROLES[mover]} in their first three, in games four and five ${percent(last)}. Counted on ${plural(book.fearless.drafts, "draft")} of ${year}.`,
+      ),
+      el(
+        "p",
+        null,
+        `${team}: ${listed(own[mover].map(([k, n], i) => `${k} of ${n} ${i < 3 ? `in game ${["one", "two", "three"][i]}` : "later"}`))}. That is history, not a forecast, such numbers of a single team do not last.`,
+      ),
+    ),
+    chart,
+  );
+  const isNow = (/** @type {number} */ i) => i === Math.min(now(), steps.length - 1);
+  const highlight = () =>
+    chart.querySelectorAll(".mid").forEach((text, i) => text.classList.toggle("now", isNow(i)));
+  const stop = sized(chart, (width, rem) => {
+    const [left, right, top, bottom] = [2.4 * rem, 5 * rem, rem, 2 * rem];
+    const height = 15 * rem;
+    const x = scale(0, steps.length - 1, left + 0.5 * rem, width - right);
+    const y = scale(0.2, 0.9, height - bottom, top);
+    const ends = apart(
+      roles.map((r) => y(shares(r).at(-1) ?? 0)),
+      1.15 * rem,
+    );
+    return svg(
+      "svg",
+      { width, height, viewBox: `0 0 ${width} ${height}`, "aria-hidden": "true" },
+      [0.25, 0.5, 0.75]
+        .map((v) => [
+          rule(left, y(v), width - right, y(v), "grid"),
+          label(left - 0.5 * rem, y(v) + 0.3 * rem, percent(v), { class: "tick end" }),
+        ])
+        .flat(),
+      steps.map((s, i) =>
+        label(x(i), height - 0.4 * rem, `game ${s.replace("-", " and ")}`, {
+          class: `tick mid${isNow(i) ? " now" : ""}`,
+        }),
+      ),
+      [...roles.filter((r) => r !== mover), mover].map((r) =>
+        svg(
+          "g",
+          { class: r === mover ? "series who" : "series" },
+          svg("polyline", {
+            points: shares(r)
+              .map((v, i) => `${x(i)},${y(v)}`)
+              .join(" "),
+          }),
+          shares(r).map((v, i) => svg("circle", { cx: x(i), cy: y(v), r: 0.25 * rem })),
+          label(width - right + 0.6 * rem, ends[roles.indexOf(r)] + 0.32 * rem, ROLES[r]),
+        ),
+      ),
+    );
+  });
+  return { stop, highlight };
+}
