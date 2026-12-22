@@ -1,0 +1,4 @@
+# Where the numbers in these documents come from. Read by the plugin "Receipts for Numbers":
+# https://github.com/ajarne/headwind/tree/main/jetbrains
+record = web/record.json
+files = README.md, METHOD.md, DATA.md, AI_SHOWCASE.md

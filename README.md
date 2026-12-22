@@ -41,7 +41,7 @@ For every match of 2026 the pipeline writes the forecast from earlier days only 
 | Is one of the last four bans one of five names? | 29%<!--=moves.2026.all.second_bans.lately.mean:%--> with the most banned ones | **44%<!--=moves.2026.all.second_bans.ours.mean:%-->** |
 | Is a champion gone before we pick again? | | where it said 2%<!--=moves.2026.all.wait.bands.0.said:%--> / 9%<!--=moves.2026.all.wait.bands.1.said:%--> / 20%<!--=moves.2026.all.wait.bands.2.said:%--> / 38%<!--=moves.2026.all.wait.bands.3.said:%-->, it was **2%<!--=moves.2026.all.wait.bands.0.came:%--> / 10%<!--=moves.2026.all.wait.bands.1.came:%--> / 21%<!--=moves.2026.all.wait.bands.2.came:%--> / 32%<!--=moves.2026.all.wait.bands.3.came:%-->** |
 | On which half of the map is the jungler, from 2:00 to 10:00? | 63%<!--=start.2026.clock.mean:%--> right from the clock alone | **71%<!--=start.2026.known.mean:%-->** once the first camp was seen |
-| Who wins the series? | 50% with a coin | **67%<!--=strength.2026.all.won:%-->** of the favourites won, and were given 64%<!--=strength.2026.all.said:%--> |
+| Who wins the series? | 50%<!--by hand--> with a coin | **67%<!--=strength.2026.all.won:%-->** of the favourites won, and were given 64%<!--=strength.2026.all.said:%--> |
 | Ten lines for the team: how far from the league are they in the next match? | 8.4<!--=seasons.2026.budget.all.10.sheet.mean:.1pt--> points with the ten most striking ones | **12.0<!--=seasons.2026.budget.all.10.kept.mean:.1pt-->** points |
 
 **The finding behind the ring.** A line that stands out on a normal sheet is on average

@@ -68,7 +68,7 @@ the ranking against exhaustive enumeration on [invented pools](tools/check-lineu
 [Try the exercise](https://ajarne.github.io/first-clear/#/draft) with **Rehearse bans**. The result is a question for the practice
 room. A choice based on the number of past games carries no promise of winning. The original comparison found
 a difference of +0.1<!--=dropped.comfort.strength_and_experience_equal.mean:+.1pt--> percentage points after
-accounting for team strength and experience, with a 95% range from
+accounting for team strength and experience, with a 95%<!--by hand--> range from
 −3.6<!--=dropped.comfort.strength_and_experience_equal.range.0:.1pt--> to
 3.4<!--=dropped.comfort.strength_and_experience_equal.range.1:.1pt--> points.
 
@@ -85,7 +85,9 @@ rate cut that to 26.0<!--=rule_of_thumb.2026.miss.stands_out.rule:.1pt-->. First
 25.6<!--=rule_of_thumb.2026.miss.stands_out.first_clear:.1pt-->. The small gap changed the pitch. The strongest
 reason to use the app is the order in which it asks a coach to review the lines.
 
-The [document tests](pipeline/tests/test_docs.py) compare annotated figures with the stored record. The
+The [document tests](pipeline/tests/test_docs.py) compare annotated figures with the stored record. In a JetBrains IDE our plugin
+[Receipts for Numbers](https://github.com/ajarne/headwind/tree/main/jetbrains) does the same while somebody writes, and asks where a number
+without a source comes from. The
 [contract tests](pipeline/tests/test_contract.py) make the browser and Python agree on shared calculations.
 These checks run on the public repository without exposing licensed matches.
 
@@ -96,8 +98,8 @@ It wrote [the forecast in Python](pipeline/firstclear/moves.py), tried six versi
 before a single button existed. The five names it gives held the real next pick 55%<!--=moves.2026.all.next.ours.mean:%--> of the time, the five most
 picked champions of those weeks 34%<!--=moves.2026.all.next.lately.mean:%-->. Only then did it write the same arithmetic for the browser.
 
-**The board was too calm.** In the first draft on real data the likeliest pick had a chance of 7%, and nothing was ever urgent. The score said such
-numbers should be around 20%. Asked for the same position, Python answered 13%. The files for the browser had been written before a change of their
+**The board was too calm.** In the first draft on real data the likeliest pick had a chance of 7%<!--by hand-->, and nothing was ever urgent. The score said such
+numbers should be around 20%<!--by hand-->. Asked for the same position, Python answered 13%<!--by hand-->. The files for the browser had been written before a change of their
 format, so one of three parts of the forecast was silently missing. The [contract test](pipeline/tests/test_contract.py) now walks through a whole
 draft in both languages.
 

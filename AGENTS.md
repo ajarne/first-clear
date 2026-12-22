@@ -13,7 +13,9 @@ before, and grades it. `web/` (plain JavaScript modules, no build step) shows it
    the organisers' answers about it, are in DATA.md.
 2. **No number without a check.** Whatever the app or a document claims is computed by `pipeline/firstclear/record.py` on matches the forecast
    has not seen. After a change to a model run `firstclear record`, `firstclear check` and `firstclear docs`. The last one rewrites the numbers
-   that carry a source comment such as `22<!--=seasons.2026.all.sheet.claimed:pt-->`. Never type such a number by hand, a test compares them.
+   that carry a source comment such as `22<!--=seasons.2026.all.sheet.claimed:pt-->`. Never type such a number by hand, a test compares them,
+   and so does our plugin [Receipts for Numbers](https://github.com/ajarne/headwind/tree/main/jetbrains) in a JetBrains IDE. A number that is a plain word gets
+   `<!--by hand-->`.
 3. **No look-ahead.** A sheet uses matches from earlier days only, and all games of a series have the day of the first one.
    `tests/test_forecast.py` changes the future and fails if a forecast moves.
 4. **Try ideas on `firstclear trial`, not on the record.** The record is the exam. Whoever looks at it after every change fits the exam.

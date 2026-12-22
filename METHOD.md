@@ -13,7 +13,7 @@ A coach does not need to know what a team did. The question is what it will do t
 
 **Words.** A *line* is one sentence, such as "Night Ferry ban Vi in phase one". *Points* are percentage points. *Claimed* is how far the number on
 the sheet is from the league rate. *Delivered* is how far the next game landed from the league rate in that same direction. A line that says
-20 points more than the league and then happens at the league rate delivers 0.
+20<!--by hand--> points more than the league and then happens at the league rate delivers 0.
 
 ## 1. Data
 
@@ -29,7 +29,7 @@ All games of a series carry the day of its first game. So game 4 never learns fr
 on the topside when the first camp is cleared". Three are about a champion: opening bans, picks while the champion is open, and bans against the
 team. In a Fearless series a champion that was played is gone, so champion lines count only games in which it was still there.
 
-The number on the sheet is the share of the team's last 20 games in which the line could happen. It *stands out* at 15 points or more from the
+The number on the sheet is the share of the team's last 20 games in which the line could happen. It *stands out* at 15<!--by hand--> points or more from the
 league with at least 8 games, 5 for picks. An average LCS sheet has 218<!--=average_sheet.lines:.0f--> lines, of which
 37<!--=average_sheet.stands_out:.0f--> stand out.
 
@@ -64,11 +64,11 @@ with what usually happens to teams that play against it: −0.0005<!--=matchup.2
 0.0001<!--=matchup.2025.other_habits.gain.mean:.4f--> (−0.0004<!--=matchup.2025.other_habits.gain.range.0:.4f--> to
 0.0006<!--=matchup.2025.other_habits.gain.range.1:.4f-->) in 2025.
 
-First Clear *keeps* a line when it expects 5 points or more from the league in the next game.
+First Clear *keeps* a line when it expects 5<!--by hand--> points or more from the league in the next game.
 
 ## 4. The result
 
-Every sheet of both teams was frozen on the day before the match and graded on each game that followed. Ranges are 95% bootstrap ranges that draw
+Every sheet of both teams was frozen on the day before the match and graded on each game that followed. Ranges are 95%<!--by hand--> bootstrap ranges that draw
 whole series, because lines of one series are not independent.
 
 | | Stands out: claimed | Delivered | Kept: claimed | Delivered |
@@ -84,7 +84,7 @@ What First Clear sets aside is not pure noise: it claimed 21.5<!--=seasons.2026.
 log-loss is 0.385<!--=seasons.2026.all.loss.league:.3f--> for the league rate, 0.380<!--=seasons.2026.all.loss.first_clear:.3f--> for First Clear
 and 0.411<!--=seasons.2026.all.loss.sheet:.3f--> for the number on the sheet: it forecasts worse than ignoring the team.
 
-**Ten lines against ten lines.** The thresholds of 15 and 5 points are not the same, so this test does without them: the ten lines that stand out
+**Ten lines against ten lines.** The thresholds of 15 and 5<!--by hand--> points are not the same, so this test does without them: the ten lines that stand out
 most against the ten from which First Clear expects most, for every team and game.
 
 | Points a line | Ten most striking | Ten First Clear puts first | Difference |
@@ -103,7 +103,7 @@ that stand out.
 | 2026 | 28.6<!--=rule_of_thumb.2026.miss.stands_out.sheet:.1pt--> | 25.8<!--=rule_of_thumb.2026.miss.stands_out.league:.1pt--> | 26.0<!--=rule_of_thumb.2026.miss.stands_out.rule:.1pt--> | 25.6<!--=rule_of_thumb.2026.miss.stands_out.first_clear:.1pt--> | 24.0<!--=rule_of_thumb.2026.miss.stands_out.luck:.1pt--> |
 | 2025 | 28.8<!--=rule_of_thumb.2025.miss.stands_out.sheet:.1pt--> | 26.1<!--=rule_of_thumb.2025.miss.stands_out.league:.1pt--> | 26.2<!--=rule_of_thumb.2025.miss.stands_out.rule:.1pt--> | 25.4<!--=rule_of_thumb.2025.miss.stands_out.first_clear:.1pt--> | 24.2<!--=rule_of_thumb.2025.miss.stands_out.luck:.1pt--> |
 
-"Luck alone" is what somebody would still miss who knows every chance exactly: a match has two to five games, so a thing with a chance of 50% happens in none,
+"Luck alone" is what somebody would still miss who knows every chance exactly: a match has two to five games, so a thing with a chance of 50%<!--by hand--> happens in none,
 half or all of two games. It is worked out as if First Clear knew the chances. So of the part that could be
 avoided the rule avoids more than half. First Clear is 0.4<!--=rule_of_thumb.2026.miss.stands_out.better_than_rule.mean:.1pt--> points better than the rule in 2026
 (0.3<!--=rule_of_thumb.2026.miss.stands_out.better_than_rule.range.0:.1pt--> to 0.5<!--=rule_of_thumb.2026.miss.stands_out.better_than_rule.range.1:.1pt-->) and
@@ -246,7 +246,7 @@ rule of thumb of section 4 again, found in another way.
 
 The settings were learned on 2025 and tested on 2026. Then they were learned on both, and that is what the app uses.
 
-| Games on the sheet | Stands out: claimed | Delivered | Kept: claimed | Delivered (95% range) |
+| Games on the sheet | Stands out: claimed | Delivered | Kept: claimed | Delivered (95%<!--by hand--> range) |
 | --- | ---: | ---: | ---: | ---: |
 | 5 | 26.5<!--=paste.test.0.sheet.claimed:.1pt--> | 3.6<!--=paste.test.0.sheet.delivered:.1pt--> | 6.9<!--=paste.test.0.kept.claimed:.1pt--> | 8.0<!--=paste.test.0.kept.delivered:.1pt--> (6.3<!--=paste.test.0.kept.range.0:.1pt--> to 9.8<!--=paste.test.0.kept.range.1:.1pt-->) |
 | 10 | 23.6<!--=paste.test.1.sheet.claimed:.1pt--> | 5.2<!--=paste.test.1.sheet.delivered:.1pt--> | 7.0<!--=paste.test.1.kept.claimed:.1pt--> | 8.2<!--=paste.test.1.kept.delivered:.1pt--> (6.8<!--=paste.test.1.kept.range.0:.1pt--> to 9.7<!--=paste.test.1.kept.range.1:.1pt-->) |
@@ -308,13 +308,13 @@ leaves out what the team itself took, and looks whether the other team had taken
 
 | Chance of being gone | said | was | champions |
 | --- | ---: | ---: | ---: |
-| under 5% | 2%<!--=moves.2026.all.wait.bands.0.said:%--> | 2%<!--=moves.2026.all.wait.bands.0.came:%--> | 13,850<!--=moves.2026.all.wait.bands.0.n:,--> |
-| 5% to 15% | 9%<!--=moves.2026.all.wait.bands.1.said:%--> | 10%<!--=moves.2026.all.wait.bands.1.came:%--> | 12,381<!--=moves.2026.all.wait.bands.1.n:,--> |
-| 15% to 30% | 20%<!--=moves.2026.all.wait.bands.2.said:%--> | 21%<!--=moves.2026.all.wait.bands.2.came:%--> | 4,925<!--=moves.2026.all.wait.bands.2.n:,--> |
-| 30% and more | 38%<!--=moves.2026.all.wait.bands.3.said:%--> | 32%<!--=moves.2026.all.wait.bands.3.came:%--> | 1,001<!--=moves.2026.all.wait.bands.3.n:,--> |
+| under 5%<!--by hand--> | 2%<!--=moves.2026.all.wait.bands.0.said:%--> | 2%<!--=moves.2026.all.wait.bands.0.came:%--> | 13,850<!--=moves.2026.all.wait.bands.0.n:,--> |
+| 5%<!--by hand--> to 15%<!--by hand--> | 9%<!--=moves.2026.all.wait.bands.1.said:%--> | 10%<!--=moves.2026.all.wait.bands.1.came:%--> | 12,381<!--=moves.2026.all.wait.bands.1.n:,--> |
+| 15%<!--by hand--> to 30%<!--by hand--> | 20%<!--=moves.2026.all.wait.bands.2.said:%--> | 21%<!--=moves.2026.all.wait.bands.2.came:%--> | 4,925<!--=moves.2026.all.wait.bands.2.n:,--> |
+| 30%<!--by hand--> and more | 38%<!--=moves.2026.all.wait.bands.3.said:%--> | 32%<!--=moves.2026.all.wait.bands.3.came:%--> | 1,001<!--=moves.2026.all.wait.bands.3.n:,--> |
 
 The log-loss is 0.266<!--=moves.2026.all.wait.loss:.3f-->. Somebody who knows how often champions go at each turn, but not which ones, gets
-0.300<!--=moves.2026.all.wait.turn_alone:.3f-->. The highest chances are a little too high, so the board calls a champion urgent from 15% and not from half.
+0.300<!--=moves.2026.all.wait.turn_alone:.3f-->. The highest chances are a little too high, so the board calls a champion urgent from 15%<!--by hand--> and not from half.
 
 **What the test makes easier than a real draft.** The roles of earlier picks are taken as known. A flex pick hides its role for a while, and on the board the
 coach decides which seat it takes. Drafts with a missing turn are left out.
@@ -332,7 +332,7 @@ draft, no patch, no change of players.
 
 ## 11. What did not work
 
-* **Win rates.** Lines 15 points or more from a team's own win rate: a player on a champion claimed
+* **Win rates.** Lines 15<!--by hand--> points or more from a team's own win rate: a player on a champion claimed
   24.5<!--=dropped.win_rates.player_on_champion.claimed:.1pt--> and delivered −2.8<!--=dropped.win_rates.player_on_champion.delivered:.1pt-->, a team with
   a champion 23.4<!--=dropped.win_rates.team_with_champion.claimed:.1pt--> and −1.4<!--=dropped.win_rates.team_with_champion.delivered:.1pt-->, "they win
   less when it is banned" 16.9<!--=dropped.win_rates.champion_banned.claimed:.1pt--> and 0.9<!--=dropped.win_rates.champion_banned.delivered:.1pt-->.
@@ -350,13 +350,13 @@ draft, no patch, no change of players.
 
 This matters for how much to trust the numbers of 2026.
 
-* The thresholds of 15 and 5 points, the 20 games of the sheet and the form of the forecast were settled while results of 2026 could be seen. The second
+* The thresholds of 15 and 5<!--by hand--> points, the 20 games of the sheet and the form of the forecast were settled while results of 2026 could be seen. The second
   step was added after a weak first result in the ten-lines test.
 * 2025 is the guard. No threshold and no setting was tuned on it. But it was scored again for every version of the method, so it is not a sealed exam either.
   One late change was made with both seasons in view: one model of picks where there had been two.
 * The rule of thumb was added last, after a review asked for it. Nothing in the method was changed because of it.
 * Sections 9 and 10 came last. Their settings and weights were chosen on 2025. Which parts belong into the forecast of the next pick was decided among six
-  versions with the results of both seasons in view, and the differences between them were small: 55% to 57% of the picks of 2026.
+  versions with the results of both seasons in view, and the differences between them were small: 55%<!--by hand--> to 57%<!--by hand--> of the picks of 2026.
 * An earlier version was unfair to the sheet. It compared the sheet's number, which mixes both sides of the map, with the league rate of one side. That made
   the sheet look worse than it is. Now both are averages over both sides, and what is graded is exactly what the app shows.
 * Two rules had looked ahead: one habit used the median of the whole season as its threshold, and some used the roles that champions had later. Both
