@@ -88,7 +88,9 @@ reason to use the app is the order in which it asks a coach to review the lines.
 
 The [document tests](pipeline/tests/test_docs.py) compare annotated figures with the stored record. Our plugin for JetBrains IDEs,
 [Receipts for Numbers](https://github.com/ajarne/headwind/tree/main/jetbrains), is written to do the same in the editor, and to ask where a number
-without a source comes from. The
+without a source comes from. On December 22, Codex ran the plugin in WebStorm's command-line inspector on copies of both projects. We changed just the LCS ban result in a copy of this README. WebStorm reported the right value from the record and left all original documents clear. [Reproduce the two-project test](https://github.com/ajarne/headwind/blob/main/jetbrains/README.md#check-both-projects) or [read its output](https://github.com/ajarne/headwind/blob/main/jetbrains/evidence/review.txt).
+
+The
 [contract tests](pipeline/tests/test_contract.py) make the browser and Python agree on shared calculations.
 These checks run on the public repository without exposing licensed matches.
 
