@@ -15,10 +15,11 @@ jungler is, and what on the usual scouting sheet is only luck. Every number was 
 1. **[Plan](https://ajarne.github.io/first-clear/#/plan)** is the page for the meeting. Press **Show what happened** and it says
    which of the five expected bans came. The menu at the top holds every Cloud9 match of the 2026 LCS season as it looked
    the day before, and the next meeting with every team.
-2. **[Draft](https://ajarne.github.io/first-clear/#/draft)** is a full draft board. Press **Draft against LYON**: you draft for
-   Cloud9, the forecast drafts for LYON. On your turn it answers the question of every draft, *can it wait?*, with the
-   chance that a champion is gone before you pick again. After game one, ten champions are gone for game two (Fearless), and
-   the board shows what each player has left.
+2. **[Draft](https://ajarne.github.io/first-clear/#/draft)** is a draft board for a whole Fearless series. Press **Draft against
+   LYON**: you draft for Cloud9, the forecast drafts for LYON. On your turn it answers the question of every draft, *can it
+   wait?*, with the chance that a champion is gone before you pick again. The five games stand side by side, and every pick
+   leaves the pools of both teams. Before game five you see who has run dry. Keep up to three versions, send one as a link,
+   or print the series on one page.
 3. **[Sheet](https://ajarne.github.io/first-clear/#/sheet)** is the usual scouting sheet with a focus ring. Turn it from *last 20
    games* to *next game* and watch luck go out of focus.
 4. **[Map](https://ajarne.github.io/first-clear/#/map)** says when the enemy jungler is on which half, once the first camp was seen.
@@ -28,6 +29,8 @@ jungler is, and what on the usual scouting sheet is only luck. Every number was 
    the browser.
 
 ![The draft board during a pick: two teams, five seats each, and under it the champions of every Cloud9 player with the chance that LYON take them first](docs/images/board.jpg)
+
+![After game four of a series: the picks of all games in one bar, and under it what each player of both teams has left](docs/images/series.jpg)
 
 ![Turning the ring from the last 20 games to the next game](docs/images/ring.gif)
 

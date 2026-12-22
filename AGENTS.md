@@ -56,6 +56,7 @@ Shared development configurations are in `.run/`. For the WebStorm command-line 
 | `export.py`, `site.py`, `docs.py`, `league.py`, `trial.py`, `picture.py` | files for the browser, the folder for a web host, numbers in the documents, the made-up league, quick score, the map |
 | `web/js/model/` | reading a pasted sheet, the four formulas, the state of a draft, what is left of a pool, the sentences. No DOM, unit tested |
 | `web/js/model/board.js`, `web/js/ui/board.js` | The draft board: twenty turns, the forecast plays one side |
+| `web/js/model/series.js`, `web/js/ui/gamebar.js`, `web/js/ui/paper.js` | All games of a Fearless series: what follows from what, versions, the draft in a link, the page to print |
 | `web/js/model/rehearsal.js`, `web/js/ui/rehearsal.js` | Distinct champion assignments and one-page rehearsal, using season counts only |
 | `web/js/model/depth.js`, `web/js/ui/depth.js` | Optional per-player history check across all ban trios and single denials, with hypothetical practice options |
 | `web/js/ui/` | the ring, the list it focuses, the evidence, charts, the Rift |

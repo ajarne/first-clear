@@ -92,7 +92,7 @@ without a source comes from. The
 [contract tests](pipeline/tests/test_contract.py) make the browser and Python agree on shared calculations.
 These checks run on the public repository without exposing licensed matches.
 
-## A draft partner, and three mistakes the tests found
+## A draft partner, and five mistakes the tests found
 
 The [draft board](web/js/ui/board.js) came last. An agent was asked for one thing a coach needs during a draft and no list gives: *can this pick wait?*
 It wrote [the forecast in Python](pipeline/firstclear/moves.py), tried six versions of it, fitted the weights on 2025 and scored them on 2026
@@ -109,4 +109,8 @@ over the draft when it was done. Every page has a box of its own since then. A [
 a second one: the word “Loading” of the page somebody had left.
 
 **A name used twice.** The style for bans was called `out`, like the lines that are out of focus on the sheet. The count of twenty different
-champions after a draft came to twenty-one and gave it away.
+champions after a draft came to twenty-one and gave it away. It happened once more with the bar that shows the games of a series. Its name belonged to
+the boxes of the season on the sheet, and the accessibility check of a page that nobody had touched failed.
+
+**A test that failed every third time.** It turned the ring back to the last 20 games and found it on the next one. The test was not impatient, it was right.
+On the first visit the ring turns by itself after a second, and it did so even out of the hand of somebody who had just taken it. Now it waits for the hand.

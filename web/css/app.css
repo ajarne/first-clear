@@ -2037,6 +2037,11 @@ button.option:hover {
     padding-right: 2.5rem;
   }
 }
+@media (max-width: 78rem) {
+  .settings {
+    column-gap: 1rem;
+  }
+}
 @media (max-width: 74rem) {
   .board {
     grid-template-columns: minmax(0, 1fr);
