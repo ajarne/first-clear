@@ -897,6 +897,247 @@ input::placeholder {
   max-width: 100%;
   flex-wrap: wrap;
 }
+/* the board: what is locked in is sharp, a guess is out of focus */
+.settings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.75rem;
+  margin-bottom: 1rem;
+}
+.settings + .chips {
+  margin-top: 0;
+}
+.setting {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--ink-2);
+}
+.stage {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 3rem;
+  margin: 0 0 1.5rem;
+  padding: 1.1rem 1.4rem 1.2rem;
+  border-radius: 0.6rem;
+  background: var(--well);
+}
+.side {
+  --team: var(--us);
+  --team-soft: var(--us-soft);
+  padding-top: 0.8rem;
+  border-top: 0.2rem solid var(--line);
+  transition: border-color 0.3s;
+}
+.side.red {
+  --team: var(--them);
+  --team-soft: var(--them-soft);
+}
+.side.active {
+  border-color: var(--team);
+}
+.side header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  min-height: 2.6rem;
+}
+.side h2 span {
+  font-size: 1rem;
+  letter-spacing: 0;
+}
+.banned {
+  display: flex;
+  gap: 0.4rem;
+  list-style: none;
+}
+.banned li {
+  position: relative;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+}
+.banned li:nth-child(4) {
+  margin-left: 0.7rem;
+}
+.banned .face {
+  width: 100%;
+  height: 100%;
+  filter: grayscale(0.85) brightness(0.8);
+}
+.banned li:has(.face)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: linear-gradient(
+    to top right,
+    transparent calc(50% - 0.09rem),
+    #fff calc(50% - 0.09rem) calc(50% + 0.09rem),
+    transparent calc(50% + 0.09rem)
+  );
+}
+.banned .hit {
+  outline: 2px solid var(--team);
+  outline-offset: 1px;
+}
+.banned .due,
+.seats .due .portrait {
+  border-color: var(--team);
+  box-shadow: 0 0 0 0.16rem var(--team-soft);
+}
+.seats {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 0.8rem;
+  list-style: none;
+}
+.seats li {
+  min-width: 0;
+}
+.seats b,
+.seats li > .quiet {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.seats b {
+  margin-top: 0.4rem;
+  font-weight: 600;
+}
+.seats li > .quiet {
+  font-size: 0.95rem;
+}
+.portrait {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 0.45rem;
+  background: var(--raise);
+}
+.portrait .face {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+}
+.open .portrait .face {
+  filter: blur(calc(var(--blur) * 0.75rem)) grayscale(0.35) brightness(0.72);
+  transform: scale(1.18);
+}
+.portrait::after {
+  content: "";
+  position: absolute;
+  inset: 55% 0 0;
+  background: linear-gradient(transparent, rgb(0 0 0 / 0.75));
+}
+.portrait .role {
+  position: absolute;
+  z-index: 1;
+  left: 0.5rem;
+  bottom: 0.3rem;
+  color: #fff;
+  font-size: 0.95rem;
+  text-shadow:
+    0 0 0.4rem #000,
+    0 0 0.15rem #000;
+}
+.taken .portrait {
+  border-color: var(--team);
+}
+.taken .portrait .face {
+  animation: sharpen 0.45s ease-out;
+}
+.seats .hit .portrait {
+  box-shadow: 0 0 0 0.16rem var(--team);
+}
+@keyframes sharpen {
+  from {
+    filter: blur(0.6rem);
+    transform: scale(1.18);
+  }
+}
+.verdict {
+  margin: -0.4rem 0 1.5rem;
+  color: var(--ink);
+  font-size: 1.12rem;
+}
+.turn {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(15rem, 1fr);
+  gap: 1.5rem 3rem;
+  align-items: start;
+}
+.aside {
+  display: grid;
+  gap: 1rem;
+  padding-top: 0.2rem;
+}
+.panel {
+  min-height: 21rem;
+}
+.panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem 2rem;
+}
+.panel > .small {
+  margin-top: 0.9rem;
+}
+.another {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.another input {
+  width: 11.5rem;
+  padding: 0.38rem 0.7rem;
+  border: 1px solid var(--edge);
+  border-radius: 0.35rem;
+  background: var(--page);
+}
+.option {
+  display: grid;
+  grid-template-columns: 2.4rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  margin-top: 0.2rem;
+  padding: 0.32rem 0.55rem;
+  border: 1px solid transparent;
+  border-radius: 0.3rem;
+  background: linear-gradient(90deg, var(--who-soft) calc(var(--chance, 0) * 100%), var(--raise) 0) no-repeat;
+  line-height: 1.25;
+}
+.option b {
+  display: block;
+  font-weight: 500;
+}
+.option small {
+  display: block;
+  color: var(--ink-2);
+  font-size: 0.9rem;
+}
+button.option:hover {
+  border-color: var(--ink);
+}
+.option .lost {
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.option.hot .lost {
+  color: var(--ink);
+  font-weight: 600;
+}
+
 .leaves {
   margin-top: 1.75rem;
   padding-top: 0.6rem;
@@ -2033,6 +2274,34 @@ input::placeholder {
   line-height: 1.3;
   min-height: 1.3em;
 }
+/* the same faces to click on the board, all of one size */
+.faces.even {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+.faces.even li {
+  display: block;
+}
+.faces button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 0.4rem;
+  align-items: baseline;
+  width: 100%;
+  padding: 0.4rem;
+  border-radius: 0.5rem;
+}
+.faces button:hover {
+  background: var(--raise);
+}
+.faces button b,
+.faces button .chance {
+  font-size: 1.05rem;
+}
+.faces .chosen {
+  background: var(--who-soft);
+}
 .faces .miss .face,
 .faces .miss .chance-ring {
   opacity: 0.35;
@@ -2187,6 +2456,51 @@ input::placeholder {
   }
   .faces .rest .quiet {
     grid-column: 2 / -1;
+  }
+  .stage,
+  .turn {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .stage {
+    gap: 1.2rem;
+    padding: 0.8rem 0.8rem 1rem;
+  }
+  .seats {
+    gap: 0.4rem;
+  }
+  .seats b,
+  .seats li > .quiet {
+    font-size: 0.85rem;
+  }
+  .banned li {
+    width: 2rem;
+    height: 2rem;
+  }
+  .banned li:nth-child(4) {
+    margin-left: 0.3rem;
+  }
+  .faces.even {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.4rem;
+  }
+  .faces.even li {
+    grid-column: auto;
+  }
+  .faces button b,
+  .faces button .chance {
+    font-size: 0.95rem;
+  }
+  .settings,
+  .setting {
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+  .settings .segmented button {
+    padding-inline: 0.55rem;
+  }
+  .portrait .role {
+    left: 0.25rem;
+    font-size: 0.8rem;
   }
   .five,
   .fading ul {

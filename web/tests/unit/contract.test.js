@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { gunzipSync } from "node:zlib";
 import { forecast, readTables, windows } from "../../js/model/jungler.js";
+import { drafter, turnOf } from "../../js/model/moves.js";
 import { likelyPicks } from "../../js/model/picks.js";
 import { expectPasted } from "../../js/model/shrink.js";
 import { seriesScore } from "../../js/model/words.js";
@@ -28,6 +29,30 @@ test("likely picks", () => {
     );
     for (const [i, [, chance]] of best.entries())
       assert.ok(Math.abs(chance - c.answer[i][1]) < 0.005, c.player.name);
+  }
+});
+
+test("a draft, move by move", () => {
+  const { file, first, number, cases } = contract.moves;
+  const { nextPick, nextBan, lost } = drafter(readJson("league/index.json"), readJson(`league/${file}`));
+  for (const c of cases) {
+    const at = { number, first, turn: c.turn, gone: new Set(c.gone), roles: c.roles };
+    const team = c.us ? 0 : 1;
+    const { act, team: whose, opening } = turnOf(c.turn, first);
+    assert.equal(whose, team);
+    assert.ok(!opening);
+    const names = act === "pick" ? nextPick(at, team) : nextBan(at, team);
+    assert.ok(Math.abs(names.reduce((sum, { chance }) => sum + chance, 0) - 1) < 1e-9);
+    for (const [i, [champion, role, chance]] of c.next.entries()) {
+      assert.equal(names[i].champion, champion, `turn ${c.turn}`);
+      assert.equal(names[i].role, role);
+      assert.ok(Math.abs(names[i].chance - chance) < 0.007, `${champion} ${names[i].chance} ${chance}`);
+    }
+    if (act === "ban") continue;
+    const leaves = lost(at, team);
+    assert.equal(leaves === null, !c.lost.length, `turn ${c.turn}`);
+    for (const [champion, chance] of c.lost)
+      assert.ok(Math.abs((leaves?.get(champion) ?? 0) - chance) < 0.01, `${champion} on turn ${c.turn}`);
   }
 });
 

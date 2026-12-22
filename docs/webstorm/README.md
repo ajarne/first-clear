@@ -37,4 +37,4 @@ It checks the app's assignments and rankings against an independent enumeration 
 compares the totals with [lineups.json](../lineups.json). A mismatch exits with an error.
 This check runs separately from IDE inspections and uses only invented champion pools.
 
-Run the [application tests](../../README.md#run-the-checks) separately for browser behaviour and the forecast logic.
+Run the [application tests](../../README.md#checks) separately for browser behaviour and the forecast logic.

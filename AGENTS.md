@@ -9,18 +9,18 @@ before, and grades it. `web/` (plain JavaScript modules, no build step) shows it
 
 ## Hard rules
 
-1. **Never commit match data, never publish it.** Not the feeds, not tables made from them, not `web/data`, not `.judge-link.txt` or `sheets.fc`, not a screenshot of a real sheet. Tests and
-   pictures use the made-up league. The site with real sheets is for the judges only. See DATA.md.
+1. **Never commit match data.** Not the feeds, not tables made from them, not `web/data`. Tests use the made-up league. What the public demo may show, and
+   the organisers' answers about it, are in DATA.md.
 2. **No number without a check.** Whatever the app or a document claims is computed by `pipeline/firstclear/record.py` on matches the forecast
    has not seen. After a change to a model run `firstclear record`, `firstclear check` and `firstclear docs`. The last one rewrites the numbers
    that carry a source comment such as `22<!--=seasons.2026.all.sheet.claimed:pt-->`. Never type such a number by hand, a test compares them.
 3. **No look-ahead.** A sheet uses matches from earlier days only, and all games of a series have the day of the first one.
    `tests/test_forecast.py` changes the future and fails if a forecast moves.
 4. **Try ideas on `firstclear trial`, not on the record.** The record is the exam. Whoever looks at it after every change fits the exam.
-5. **Three formulas exist twice** and must agree: pasted lines (`paste.py`, `shrink.js`), picks (`picks.py`, `picks.js`), the jungler
-   (`jungler.py`, `jungler.js`). After a change run `pytest tests/test_contract.py --write-contract` and `npm test`.
-6. **Never invent certainty.** A line gets a number only if its kind has a graded record. No win chances, no win rates: they do not come back. An idea has to
-   beat the rule of thumb in `record.py`, not only the raw sheet.
+5. **Four formulas exist twice** and must agree: pasted lines (`paste.py`, `shrink.js`), picks (`picks.py`, `picks.js`), the draft move by move (`moves.py`,
+   `moves.js`), the jungler (`jungler.py`, `jungler.js`). After a change run `pytest tests/test_contract.py --write-contract` and `npm test`.
+6. **Never invent certainty.** A line gets a number only if its kind has a graded record. No win rates of champions or players: they do not come back. An idea
+   has to beat the rule of thumb in `record.py`, not only the raw sheet.
 7. **It is a tool for the day before.** No text may assume that somebody uses a screen or a printed page during a match.
 
 ## Commands
@@ -35,7 +35,7 @@ before, and grades it. `web/` (plain JavaScript modules, no build step) shows it
 | Real sheets | `STL_DATA_DIR=... firstclear all` (needs the hackathon data, about eight minutes) |
 | The sheets of another team | `FIRSTCLEAR_TEAM="Karmine Corp" firstclear export` (after `firstclear all`) |
 | Numbers in the documents | `firstclear docs` |
-| A folder for a web host | `firstclear site` (made-up league, public), `firstclear site --for-the-judges` (encrypted real sheets, private, requires Node.js 22+) |
+| A folder for a web host | `firstclear site` (with the real matches if they were built here), `firstclear site --practice` (without) |
 
 Shared development configurations are in `.run/`. For the WebStorm command-line inspection, see [the inspection notes](docs/webstorm/README.md).
 
@@ -47,14 +47,15 @@ Shared development configurations are in `.run/`. For the WebStorm command-line 
 | `tables.py`, `rift.py` | games in order, positions once a second; the map in words |
 | `habits.py`, `history.py` | the 72 kinds of line, and what was known about them on a given day |
 | `engine.py`, `opponent.py`, `matchup.py` | the forecast: how much to believe, whom they play, and where that matters |
-| `picks.py`, `paste.py`, `jungler.py` | picks, lines a coach brings along, where the jungler is |
+| `picks.py`, `moves.py` | what a player picks; the next pick, the late bans, and what is gone before our next turn |
+| `paste.py`, `jungler.py`, `strength.py` | lines a coach brings along, where the jungler is, who wins the series |
 | `sheets.py` | one sheet, and what happened to it |
 | `record.py`, `drafting.py`, `dropped.py`, `scores.py` | the score of everything, also of ideas that did not hold |
-| `export.py`, `site.py`, `docs.py`, `league.py`, `trial.py`, `picture.py` | files for the browser, the two sites, numbers in the documents, the made-up league, quick score, the map |
-| `web/js/model/` | reading a pasted sheet, the three formulas, what is left of a pool, the sentences. No DOM, unit tested |
+| `export.py`, `site.py`, `docs.py`, `league.py`, `trial.py`, `picture.py` | files for the browser, the folder for a web host, numbers in the documents, the made-up league, quick score, the map |
+| `web/js/model/` | reading a pasted sheet, the four formulas, the state of a draft, what is left of a pool, the sentences. No DOM, unit tested |
+| `web/js/model/board.js`, `web/js/ui/board.js` | The draft board: twenty turns, the forecast plays one side |
 | `web/js/model/rehearsal.js`, `web/js/ui/rehearsal.js` | Distinct champion assignments and one-page rehearsal, using season counts only |
 | `web/js/model/depth.js`, `web/js/ui/depth.js` | Optional per-player history check across all ban trios and single denials, with hypothetical practice options |
-| `web/seal.js`, `web/js/sealed.js` | Package and open the private book. Test with the made-up league only |
 | `web/js/ui/` | the ring, the list it focuses, the evidence, charts, the Rift |
 | `web/js/pages/` | one file per page, called by the router in `main.js` |
 | `web/js/types.d.ts` | the files the pipeline writes, for the type checker |

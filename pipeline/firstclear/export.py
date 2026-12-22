@@ -4,20 +4,20 @@ The folder holds results and as little else as possible: counts and chances, the
 first camps of the two junglers and, for our own matches, at which of 29 places they were every 15 seconds. The string
 of yes and no behind a line is there only for lines that stand out or are kept.
 
-Still, all of it is derived from licensed match data. It is never committed, and it is for the judges (see DATA.md). The
-made-up league writes the same files, and those are in the repository.
+All of it is derived from licensed match data. It stays out of the repository and is shown in the demo only, which the
+organisers allow (DATA.md). The made-up league writes the same files, and those are in the repository.
 """
 
 from __future__ import annotations
 
 import collections
 import json
-from dataclasses import dataclass, replace
+from dataclasses import asdict, dataclass, replace
 
 import numpy as np
 import polars as pl
 
-from . import jungler, rift, strength, tables
+from . import jungler, moves, rift, strength, tables
 from .config import ENOUGH, ENOUGH_PICKS, KEPT, OLD, ROLES, SHEET_GAMES, STANDS_OUT, Workspace, date
 from .habits import HABITS
 from .history import CHAMPION_LINES
@@ -38,10 +38,12 @@ def _round(value, digits: int = 4) -> float:
 class Bundle:
     sheets: Sheets
     witnesses: jungler.Witnesses
+    moves: moves.Moves
 
     @classmethod
     def of(cls, ws: Workspace) -> Bundle:
-        return cls(Sheets(ws, ws.season), jungler.Witnesses.of(ws, ws.season))
+        sheets = Sheets(ws, ws.season)
+        return cls(sheets, jungler.Witnesses.of(ws, ws.season), moves.Moves(ws, sheets.picks, sheets.pick_settings))
 
     @property
     def ws(self) -> Workspace:
@@ -57,6 +59,7 @@ class Bundle:
             "teams": [self._team(m) for m in both],
             "sheets": [[self._line(line, m) for line in self._lines(m)] for m in both],
             "picks": self._picks(both),
+            "moves": moves.for_the_app(self.moves, match.day),
             "pools": [self._pools(m) for m in both],
             "firstThree": [self._first_three(m) for m in both],
             "games": [self._game(game, match.lineup.team) for game in match.games],
@@ -292,6 +295,7 @@ def build(ws: Workspace) -> None:
                 "oldDays": OLD,
             },
             "champions": bundle.sheets.picks.champions,
+            "moves": asdict(moves.weights_for(ws, bundle.moves)),
             "players": players,
             "map": {
                 "places": rift.PLACES,

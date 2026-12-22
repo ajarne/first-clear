@@ -94,6 +94,8 @@ export interface SeriesFile extends SeriesEntry {
     roles: Record<Role, Record<string, [rate: number, banned: number]>>;
     players: [PlayerPicks[], PlayerPicks[]];
   };
+  /** what is known about the order of a draft on that morning, champions in the order of the index */
+  moves: { roles: number[][][]; early: number[][]; bans: number[] };
   pools: [Pool[], Pool[]];
   firstThree: [Record<Role, [number, number][]>, Record<Role, [number, number][]>];
   games: PlayedGame[];
@@ -134,6 +136,8 @@ export interface Index {
     oldDays: number;
   };
   champions: string[];
+  /** how much each part of the draft forecast counts */
+  moves: Record<"first" | "second" | "ban", number[]>;
   /** everybody who played for us or against us, to recognise names in pasted lines */
   players: Record<string, Role>;
   map: {
@@ -231,6 +235,19 @@ export interface HalfScore {
   better_than_clock: Mean;
 }
 
+export interface MovesScore {
+  next: { moves: number; ours: Mean; lately: Mean; better: Mean };
+  second_bans: { moves: number; ours: Mean; lately: Mean; better: Mean };
+  wait: {
+    checks: number;
+    gone: number;
+    loss: number;
+    turn_alone: number;
+    better: Mean;
+    bands: { from: number; said: number; came: number; n: number }[];
+  };
+}
+
 /** Totals over all matches: web/record.json */
 export interface ScoreBook {
   data: { games: number; series: number; season_games: Record<string, number>; positions: number };
@@ -290,6 +307,10 @@ export interface ScoreBook {
     }
   >;
   picks: Record<string, PickScore>;
+  moves: { chosen_on: number | null; weights: Record<string, number[]> } & Record<
+    string,
+    Record<string, MovesScore>
+  >;
   strength: { chosen_on: number | null; step: number; carry: number } & Record<
     string,
     Record<string, OddsScore>

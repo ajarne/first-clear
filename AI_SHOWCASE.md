@@ -5,9 +5,9 @@ same treatment. A change to the shared controls passed TypeScript, lint and unit
 reported **445 function signature warnings**, up from **67**. One shared declaration accounted for many of them.
 
 Claude Code built the prototype and the first end-to-end implementation. Codex reviewed the draft workflow, added
-the rehearsal and private build, and used JetBrains WebStorm's command-line inspections to check the revision.
-The agent work ran separately from WebStorm. The following examples show which decisions came from the IDE reports
-and which came from tests of the product.
+the rehearsal and used JetBrains WebStorm's command-line inspections to check the revision. Claude Code then added the plan
+page, the draft board and the odds. The agent work ran separately from WebStorm. The following examples show which decisions
+came from the IDE reports and which came from tests of the product.
 
 ## The report that got worse
 
@@ -63,9 +63,9 @@ The same distinction matters for bans. In a second test, banning Annie takes awa
 Banning Vi takes away just one, but it leaves the jungler without a backup if Poppy goes. **Test all 10 trios**
 tries every three-ban set from the shortlist and loads the one with the least cover after a further loss.
 The [Verify draft lineups configuration](.run/Verify%20draft%20lineups.run.xml) lets a WebStorm user check
-the ranking against exhaustive enumeration on [invented pools](README.md#could-another-lineup-cover-more-roles).
+the ranking against exhaustive enumeration on [invented pools](tools/check-lineups.mjs).
 
-[Try the exercise](README.md#try-a-draft) in the synthetic league. The result is a question for the practice
+[Try the exercise](https://ajarne.github.io/first-clear/#/draft) with **Rehearse bans**. The result is a question for the practice
 room. A choice based on the number of past games carries no promise of winning. The original comparison found
 a difference of +0.1<!--=dropped.comfort.strength_and_experience_equal.mean:+.1pt--> percentage points after
 accounting for team strength and experience, with a 95% range from
@@ -76,7 +76,7 @@ accounting for team strength and experience, with a 95% range from
 
 **Change the future.** An earlier implementation had used a season-wide threshold and roles inferred from later
 games. The [forecast tests](pipeline/tests/test_forecast.py) now alter data from the match day onward and require
-the earlier forecast to stay put. The [method](METHOD.md#10-what-we-decided-after-seeing-2026) also discloses
+the earlier forecast to stay put. The [method](METHOD.md#12-what-we-decided-after-seeing-2026) also discloses
 which design choices were informed by seeing historical results.
 
 **Give the simplest alternative a fair shot.** On standout lines in 2026, the raw count missed by
@@ -89,12 +89,21 @@ The [document tests](pipeline/tests/test_docs.py) compare annotated figures with
 [contract tests](pipeline/tests/test_contract.py) make the browser and Python agree on shared calculations.
 These checks run on the public repository without exposing licensed matches.
 
-## An issue that only appeared on the second visit
+## A draft partner, and three mistakes the tests found
 
-The first private-build tests opened an encrypted synthetic book and its map, rejected invalid links and checked
-that the unlock fragment never appeared in a network request. A second visit with the service worker active found
-a different problem. Chromium could keep a navigation URL containing the fragment as a local cache key.
+The [draft board](web/js/ui/board.js) came last. An agent was asked for one thing a coach needs during a draft and no list gives: *can this pick wait?*
+It wrote [the forecast in Python](pipeline/firstclear/moves.py), tried six versions of it, fitted the weights on 2025 and scored them on 2026
+before a single button existed. The five names it gives held the real next pick 55%<!--=moves.2026.all.next.ours.mean:%--> of the time, the five most
+picked champions of those weeks 34%<!--=moves.2026.all.next.lately.mean:%-->. Only then did it write the same arithmetic for the browser.
 
-The [service worker](web/sw.js) now skips private navigations and the encrypted file, and strips fragments from
-cache keys. A [returning-visitor test](web/tests/e2e/sealed.spec.js) checks the browser's cache itself. The hosted
-build was tested locally with synthetic sheets. No licensed book or private link is included in this repository.
+**The board was too calm.** In the first draft on real data the likeliest pick had a chance of 7%, and nothing was ever urgent. The score said such
+numbers should be around 20%. Asked for the same position, Python answered 13%. The files for the browser had been written before a change of their
+format, so one of three parts of the forecast was silently missing. The [contract test](pipeline/tests/test_contract.py) now walks through a whole
+draft in both languages.
+
+**A page that drew over the next one.** A browser test went from a draft to the map and straight back. Now and then the map was still loading and drew itself
+over the draft when it was done. Every page has a box of its own since then. A [test with a slow network](web/tests/e2e/app.spec.js) for that fix found
+a second one: the word “Loading” of the page somebody had left.
+
+**A name used twice.** The style for bans was called `out`, like the lines that are out of focus on the sheet. The count of twenty different
+champions after a draft came to twenty-one and gave it away.

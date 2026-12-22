@@ -9,7 +9,7 @@ import { likelyPicks } from "../model/picks.js";
 import { rehearse } from "../model/rehearsal.js";
 import { partsOf, shortText } from "../model/words.js";
 import { teamSwitch } from "../ui/controls.js";
-import { face } from "../ui/face.js";
+import { face, ring } from "../ui/face.js";
 
 /** @import { Context } from "../main.js" */
 /** @import { Pool, SeriesFile, SheetLine } from "../types" */
@@ -125,7 +125,7 @@ export async function planPage(root, context) {
         el("h2", null, "Their opening bans"),
         rings,
         verdict,
-        el("a.link", { href: `#/draft/${series.id}${who ? "" : "?team=us"}` }, "Rehearse the draft"),
+        el("a.link", { href: `#/draft/${series.id}${who ? "" : "?team=us"}` }, `Draft against ${team.name}`),
       ),
       jungler(context, tables),
       picks(series, who),
@@ -205,23 +205,6 @@ const mostPlayed = (players, champion) =>
  */
 const gamesOf = (series, who) =>
   Math.max(...series.pools[who].map((p) => Object.values(p.games).reduce((a, b) => a + b, 0)), 0);
-
-/** A chance as a share of a circle around a picture. @param {number} chance */
-const ring = (chance) =>
-  svg(
-    "svg",
-    { class: "chance-ring", viewBox: "0 0 100 100", "aria-hidden": "true" },
-    svg("circle", { cx: 50, cy: 50, r: 47 }),
-    svg("circle", {
-      class: "on",
-      cx: 50,
-      cy: 50,
-      r: 47,
-      pathLength: 100,
-      "stroke-dasharray": `${chance * 100} 100`,
-      transform: "rotate(-90 50 50)",
-    }),
-  );
 
 /**
  * Where the jungler is after the start one sees most often.

@@ -357,6 +357,24 @@ test.describe("with broken files", () => {
   });
 });
 
+test("a page that is slow to load does not draw over the next one", async ({ page }) => {
+  await page.goto("/#/draft");
+  await expect(page.getByRole("heading", { name: "Likely picks" })).toBeVisible();
+  await page.route("**/chances-*.bin", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    await route.continue();
+  });
+  const late = page.waitForResponse("**/chances-*.bin");
+  await page.getByRole("link", { name: "Map" }).click();
+  await page.waitForTimeout(150); // the map waits for its tables
+  await page.getByRole("link", { name: "Draft", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Likely picks" })).toBeVisible();
+  await late;
+  await page.waitForTimeout(200);
+  await expect(page.getByRole("heading", { name: "Likely picks" })).toBeVisible();
+  await expect(page.getByRole("img", { name: /^The map/ })).toHaveCount(0);
+});
+
 test("works without a network once it was open", async ({ browser }) => {
   const context = await browser.newContext({ serviceWorkers: "allow" });
   const page = await context.newPage();

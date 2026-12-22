@@ -10,14 +10,19 @@ import json
 import numpy as np
 import pytest
 
-from firstclear import config, export, jungler, league, paste, rift, sheets
+from firstclear import config, export, jungler, league, moves, paste, rift, sheets
 
 FILE = config.WEB / "tests" / "unit" / "contract.json"
 
 
 @pytest.fixture(scope="module")
 def contract(book):
-    return {"pasted": pasted_cases(), "picks": pick_cases(book), "jungler": jungler_cases()}
+    return {
+        "pasted": pasted_cases(),
+        "picks": pick_cases(book),
+        "moves": move_cases(book),
+        "jungler": jungler_cases(),
+    }
 
 
 def pasted_cases() -> list[dict]:
@@ -35,7 +40,7 @@ def pasted_cases() -> list[dict]:
 
 def pick_cases(book) -> list[dict]:
     """One player of each role, before the bans and after some champions are gone."""
-    bundle = export.Bundle(book, jungler.Witnesses.of(book.ws, book.season))
+    bundle = export.Bundle(book, jungler.Witnesses.of(book.ws, book.season), None)
     match = next(m for m in sheets.matches(book.ws, book.season) if m.day > book.season.refits[1])
     both = (match, sheets.Match(**(vars(match) | {"lineup": match.other, "other": match.lineup})))
     data, history = bundle._picks(both), book.picks
@@ -53,6 +58,40 @@ def pick_cases(book) -> list[dict]:
             asked = {"player": player, "role": data["roles"][role], "gone": out, "bansToCome": to_come}
             cases.append(asked | {"trust": data["trust"], "answer": best})
     return cases
+
+
+def move_cases(book) -> dict:
+    """Asked along a real draft of the made-up league, whose series file is in the repository."""
+    match = export.our_matches(book.ws)[-1]
+    known = moves.Moves(book.ws, book.picks, book.pick_settings)
+    weights, champions = moves.weights_for(book.ws, known), book.picks.champions
+    draft = next(d for d in known.drafts if d[0].series == match.series and d[0].position.number == 2)
+    cases = []
+    for move in draft:
+        at = move.position
+        ours = int(at.players[0] != match.lineup.players)  # our place in the order of the draft
+        us = move.team == ours
+        asked = {
+            "turn": at.turn,
+            "us": us,
+            "gone": sorted(champions[c] for c in np.flatnonzero(at.shut)),
+            "roles": [list(at.roles[ours]), list(at.roles[1 - ours])],
+        }
+        if move.act == "pick":
+            chance, leaves = known.next_pick(at, move.team, weights), known.gone(at, move.team, weights)
+            wanted = chance.sum(0)
+            asked["next"] = [
+                [champions[c], at.roles[move.team][int(chance[:, c].argmax())], round(float(wanted[c]), 4)]
+                for c in np.argsort(-wanted)[:5]
+            ]
+            asked["lost"] = [[champions[c], round(float(leaves[c]), 4)] for c in np.argsort(-leaves)[:5] if leaves[c]]
+        elif at.turn >= moves.SECOND_BANS:
+            chance = known.next_ban(at, move.team, weights)
+            asked["next"] = [[champions[c], "", round(float(chance[c]), 4)] for c in np.argsort(-chance)[:5]]
+        else:
+            continue
+        cases.append(asked)
+    return {"file": f"s{match.series}.json", "first": 0 if ours == 0 else 1, "number": 2, "cases": cases}
 
 
 def jungler_cases() -> dict:

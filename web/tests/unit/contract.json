@@ -2412,6 +2412,1101 @@
    ]
   }
  ],
+ "moves": {
+  "file": "sh250.json",
+  "first": 0,
+  "number": 2,
+  "cases": [
+   {
+    "turn": 6,
+    "us": true,
+    "gone": [
+     "Alistar",
+     "Darius",
+     "Draven",
+     "Evelynn",
+     "Hecarim",
+     "Jax",
+     "Katarina",
+     "Lulu",
+     "Miss Fortune",
+     "Orianna",
+     "Rakan",
+     "Ryze",
+     "Sion",
+     "Tristana",
+     "Urgot",
+     "Zilean"
+    ],
+    "roles": [
+     [
+      "top",
+      "jng",
+      "mid",
+      "bot",
+      "sup"
+     ],
+     [
+      "top",
+      "jng",
+      "mid",
+      "bot",
+      "sup"
+     ]
+    ],
+    "next": [
+     [
+      "Nautilus",
+      "sup",
+      0.1118
+     ],
+     [
+      "Amumu",
+      "jng",
+      0.1103
+     ],
+     [
+      "Shaco",
+      "jng",
+      0.0889
+     ],
+     [
+      "Ezreal",
+      "bot",
+      0.0603
+     ],
+     [
+      "Gangplank",
+      "top",
+      0.0599
+     ]
+    ],
+    "lost": [
+     [
+      "Amumu",
+      0.2085
+     ],
+     [
+      "Nautilus",
+      0.1648
+     ],
+     [
+      "Gangplank",
+      0.1132
+     ],
+     [
+      "Ezreal",
+      0.1025
+     ],
+     [
+      "Samira",
+      0.0964
+     ]
+    ]
+   },
+   {
+    "turn": 7,
+    "us": false,
+    "gone": [
+     "Alistar",
+     "Bard",
+     "Darius",
+     "Draven",
+     "Evelynn",
+     "Hecarim",
+     "Jax",
+     "Katarina",
+     "Lulu",
+     "Miss Fortune",
+     "Orianna",
+     "Rakan",
+     "Ryze",
+     "Sion",
+     "Tristana",
+     "Urgot",
+     "Zilean"
+    ],
+    "roles": [
+     [
+      "top",
+      "jng",
+      "mid",
+      "bot"
+     ],
+     [
+      "top",
+      "jng",
+      "mid",
+      "bot",
+      "sup"
+     ]
+    ],
+    "next": [
+     [
+      "Amumu",
+      "jng",
+      0.1159
+     ],
+     [
+      "Nautilus",
+      "sup",
+      0.0861
+     ],
+     [
+      "Gangplank",
+      "top",
+      0.0634
+     ],
+     [
+      "Ezreal",
+      "bot",
+      0.0542
+     ],
+     [
+      "Samira",
+      "bot",
+      0.0509
+     ]
+    ],
+    "lost": [
+     [
+      "Amumu",
+      0.3057
+     ],
+     [
+      "Gangplank",
+      0.1687
+     ],
+     [
+      "Shaco",
+      0.1592
+     ],
+     [
+      "Ezreal",
+      0.1482
+     ],
+     [
+      "Lux",
+      0.1253
+     ]
+    ]
+   },
+   {
+    "turn": 8,
+    "us": false,
+    "gone": [
+     "Alistar",
+     "Bard",
+     "Braum",
+     "Darius",
+     "Draven",
+     "Evelynn",
+     "Hecarim",
+     "Jax",
+     "Katarina",
+     "Lulu",
+     "Miss Fortune",
+     "Orianna",
+     "Rakan",
+     "Ryze",
+     "Sion",
+     "Tristana",
+     "Urgot",
+     "Zilean"
+    ],
+    "roles": [
+     [
+      "top",
+      "jng",
+      "mid",
+      "bot"
+     ],
+     [
+      "top",
+      "jng",
+      "mid",
+      "bot"
+     ]
+    ],
+    "next": [
+     [
+      "Amumu",
+      "jng",
+      0.1366
+     ],
+     [
+      "Fizz",
+      "mid",
+      0.0712
+     ],
+     [
+      "Lux",
+      "mid",
+      0.0708
+     ],
+     [
+      "Gangplank",
+      "top",
+      0.0684
+     ],
+     [
+      "Ezreal",
+      "bot",
+      0.0665
+     ]
+    ],
+    "lost": [
+     [
+      "Amumu",
+      0.3058
+     ],
+     [
+      "Gangplank",
+      0.1687
+     ],
+     [
+      "Shaco",
+      0.1593
+     ],
+     [
+      "Ezreal",
+      0.1482
+     ],
+     [
+      "Lux",
+      0.1253
+     ]
+    ]
+   },
+   {
+    "turn": 9,
+    "us": true,
+    "gone": [
+     "Alistar",
+     "Bard",
+     "Braum",
+     "Darius",
+     "Draven",
+     "Evelynn",
+     "Fizz",
+     "Hecarim",
+     "Jax",
+     "Katarina",
+     "Lulu",
+     "Miss Fortune",
+     "Orianna",
+     "Rakan",
+     "Ryze",
+     "Sion",
+     "Tristana",
+     "Urgot",
+     "Zilean"
+    ],
+    "roles": [
+     [
+      "top",
+      "jng",
+      "mid",
+      "bot"
+     ],
+     [
+      "top",
+      "jng",
+      "bot"
+     ]
+    ],
+    "next": [
+     [
+      "Amumu",
+      "jng",
+      0.174
+     ],
+     [
+      "Lux",
+      "mid",
+      0.0886
+     ],
+     [
+      "Shaco",
+      "jng",
+      0.0867
+     ],
+     [
+      "Azir",
+      "mid",
+      0.0864
+     ],
+     [
+      "Gangplank",
+      "top",
+      0.0768
+     ]
+    ],
+    "lost": [
+     [
+      "Amumu",
+      0.4172
+     ],
+     [
+      "Gangplank",
+      0.3775
+     ],
+     [
+      "Ezreal",
+      0.3011
+     ],
+     [
+      "Shaco",
+      0.2323
+     ],
+     [
+      "Samira",
+      0.2095
+     ]
+    ]
+   },
+   {
+    "turn": 10,
+    "us": true,
+    "gone": [
+     "Alistar",
+     "Bard",
+     "Braum",
+     "Darius",
+     "Draven",
+     "Evelynn",
+     "Fizz",
+     "Hecarim",
+     "Jax",
+     "Katarina",
+     "Lucian",
+     "Lulu",
+     "Miss Fortune",
+     "Orianna",
+     "Rakan",
+     "Ryze",
+     "Sion",
+     "Tristana",
+     "Urgot",
+     "Zilean"
+    ],
+    "roles": [
+     [
+      "top",
+      "jng",
+      "mid"
+     ],
+     [
+      "top",
+      "jng",
+      "bot"
+     ]
+    ],
+    "next": [
+     [
+      "Amumu",
+      "jng",
+      0.2196
+     ],
+     [
+      "Gangplank",
+      "top",
+      0.1365
+     ],
+     [
+      "Shaco",
+      "jng",
+      0.1093
+     ],
+     [
+      "Lux",
+      "mid",
+      0.087
+     ],
+     [
+      "Azir",
+      "mid",
+      0.0848
+     ]
+    ],
+    "lost": [
+     [
+      "Amumu",
+      0.4648
+     ],
+     [
+      "Gangplank",
+      0.4345
+     ],
+     [
+      "Lux",
+      0.275
+     ],
+     [
+      "Shaco",
+      0.265
+     ],
+     [
+      "Ezreal",
+      0.2062
+     ]
+    ]
+   },
+   {
+    "turn": 11,
+    "us": false,
+    "gone": [
+     "Alistar",
+     "Bard",
+     "Braum",
+     "Cho'Gath",
+     "Darius",
+     "Draven",
+     "Evelynn",
+     "Fizz",
+     "Hecarim",
+     "Jax",
+     "Katarina",
+     "Lucian",
+     "Lulu",
+     "Miss Fortune",
+     "Orianna",
+     "Rakan",
+     "Ryze",
+     "Sion",
+     "Tristana",
+     "Urgot",
+     "Zilean"
+    ],
+    "roles": [
+     [
+      "jng",
+      "mid"
+     ],
+     [
+      "top",
+      "jng",
+      "bot"
+     ]
+    ],
+    "next": [
+     [
+      "Amumu",
+      "jng",
+      0.1954
+     ],
+     [
+      "Gangplank",
+      "top",
+      0.1319
+     ],
+     [
+      "Ezreal",
+      "bot",
+      0.1288
+     ],
+     [
+      "Shaco",
+      "jng",
+      0.0744
+     ],
+     [
+      "Lee Sin",
+      "jng",
+      0.0488
+     ]
+    ],
+    "lost": [
+     [
+      "Gangplank",
+      0.2904
+     ],
+     [
+      "Amumu",
+      0.2488
+     ],
+     [
+      "Ezreal",
+      0.169
+     ],
+     [
+      "Shaco",
+      0.1389
+     ],
+     [
+      "Samira",
+      0.1367
+     ]
+    ]
+   },
+   {
+    "turn": 12,
+    "us": false,
+    "gone": [
+     "Alistar",
+     "Bard",
+     "Braum",
+     "Cho'Gath",
+     "Darius",
+     "Draven",
+     "Evelynn",
+     "Fizz",
+     "Hecarim",
+     "Jax",
+     "Katarina",
+     "Kha'Zix",
+     "Lucian",
+     "Lulu",
+     "Miss Fortune",
+     "Orianna",
+     "Rakan",
+     "Ryze",
+     "Sion",
+     "Tristana",
+     "Urgot",
+     "Zilean"
+    ],
+    "roles": [
+     [
+      "jng",
+      "mid"
+     ],
+     [
+      "top",
+      "bot"
+     ]
+    ],
+    "next": [
+     [
+      "Lux",
+      "",
+      0.2131
+     ],
+     [
+      "Amumu",
+      "",
+      0.2129
+     ],
+     [
+      "Shaco",
+      "",
+      0.1157
+     ],
+     [
+      "Azir",
+      "",
+      0.1059
+     ],
+     [
+      "Ahri",
+      "",
+      0.0595
+     ]
+    ]
+   },
+   {
+    "turn": 13,
+    "us": true,
+    "gone": [
+     "Alistar",
+     "Aurelion Sol",
+     "Bard",
+     "Braum",
+     "Cho'Gath",
+     "Darius",
+     "Draven",
+     "Evelynn",
+     "Fizz",
+     "Hecarim",
+     "Jax",
+     "Katarina",
+     "Kha'Zix",
+     "Lucian",
+     "Lulu",
+     "Miss Fortune",
+     "Orianna",
+     "Rakan",
+     "Ryze",
+     "Sion",
+     "Tristana",
+     "Urgot",
+     "Zilean"
+    ],
+    "roles": [
+     [
+      "jng",
+      "mid"
+     ],
+     [
+      "top",
+      "bot"
+     ]
+    ],
+    "next": [
+     [
+      "Gangplank",
+      "",
+      0.2299
+     ],
+     [
+      "Ezreal",
+      "",
+      0.1293
+     ],
+     [
+      "Samira",
+      "",
+      0.1034
+     ],
+     [
+      "Jinx",
+      "",
+      0.079
+     ],
+     [
+      "Sett",
+      "",
+      0.0608
+     ]
+    ]
+   },
+   {
+    "turn": 14,
+    "us": false,
+    "gone": [
+     "Alistar",
+     "Aurelion Sol",
+     "Bard",
+     "Braum",
+     "Cho'Gath",
+     "Darius",
+     "Draven",
+     "Evelynn",
+     "Fizz",
+     "Gangplank",
+     "Hecarim",
+     "Jax",
+     "Katarina",
+     "Kha'Zix",
+     "Lucian",
+     "Lulu",
+     "Miss Fortune",
+     "Orianna",
+     "Rakan",
+     "Ryze",
+     "Sion",
+     "Tristana",
+     "Urgot",
+     "Zilean"
+    ],
+    "roles": [
+     [
+      "jng",
+      "mid"
+     ],
+     [
+      "top",
+      "bot"
+     ]
+    ],
+    "next": [
+     [
+      "Lux",
+      "",
+      0.2144
+     ],
+     [
+      "Amumu",
+      "",
+      0.2135
+     ],
+     [
+      "Shaco",
+      "",
+      0.1161
+     ],
+     [
+      "Azir",
+      "",
+      0.1066
+     ],
+     [
+      "Ahri",
+      "",
+      0.0599
+     ]
+    ]
+   },
+   {
+    "turn": 15,
+    "us": true,
+    "gone": [
+     "Alistar",
+     "Aurelion Sol",
+     "Bard",
+     "Braum",
+     "Cho'Gath",
+     "Darius",
+     "Draven",
+     "Evelynn",
+     "Fizz",
+     "Gangplank",
+     "Hecarim",
+     "Jax",
+     "Kassadin",
+     "Katarina",
+     "Kha'Zix",
+     "Lucian",
+     "Lulu",
+     "Miss Fortune",
+     "Orianna",
+     "Rakan",
+     "Ryze",
+     "Sion",
+     "Tristana",
+     "Urgot",
+     "Zilean"
+    ],
+    "roles": [
+     [
+      "jng",
+      "mid"
+     ],
+     [
+      "top",
+      "bot"
+     ]
+    ],
+    "next": [
+     [
+      "Ezreal",
+      "",
+      0.1476
+     ],
+     [
+      "Samira",
+      "",
+      0.1182
+     ],
+     [
+      "Sett",
+      "",
+      0.1032
+     ],
+     [
+      "Jinx",
+      "",
+      0.0903
+     ],
+     [
+      "Quinn",
+      "",
+      0.0595
+     ]
+    ]
+   },
+   {
+    "turn": 16,
+    "us": false,
+    "gone": [
+     "Alistar",
+     "Aurelion Sol",
+     "Azir",
+     "Bard",
+     "Braum",
+     "Cho'Gath",
+     "Darius",
+     "Draven",
+     "Evelynn",
+     "Fizz",
+     "Gangplank",
+     "Hecarim",
+     "Jax",
+     "Kassadin",
+     "Katarina",
+     "Kha'Zix",
+     "Lucian",
+     "Lulu",
+     "Miss Fortune",
+     "Orianna",
+     "Rakan",
+     "Ryze",
+     "Sion",
+     "Tristana",
+     "Urgot",
+     "Zilean"
+    ],
+    "roles": [
+     [
+      "jng",
+      "mid"
+     ],
+     [
+      "top",
+      "bot"
+     ]
+    ],
+    "next": [
+     [
+      "Ezreal",
+      "bot",
+      0.128
+     ],
+     [
+      "Samira",
+      "bot",
+      0.1184
+     ],
+     [
+      "Jinx",
+      "bot",
+      0.0898
+     ],
+     [
+      "Sivir",
+      "bot",
+      0.0675
+     ],
+     [
+      "Sett",
+      "top",
+      0.0633
+     ]
+    ],
+    "lost": [
+     [
+      "Lux",
+      0.4159
+     ],
+     [
+      "Amumu",
+      0.2641
+     ],
+     [
+      "Syndra",
+      0.1793
+     ],
+     [
+      "Shaco",
+      0.1612
+     ],
+     [
+      "Ahri",
+      0.1465
+     ]
+    ]
+   },
+   {
+    "turn": 17,
+    "us": true,
+    "gone": [
+     "Alistar",
+     "Aurelion Sol",
+     "Azir",
+     "Bard",
+     "Braum",
+     "Cho'Gath",
+     "Darius",
+     "Draven",
+     "Evelynn",
+     "Fizz",
+     "Gangplank",
+     "Hecarim",
+     "Jax",
+     "Jinx",
+     "Kassadin",
+     "Katarina",
+     "Kha'Zix",
+     "Lucian",
+     "Lulu",
+     "Miss Fortune",
+     "Orianna",
+     "Rakan",
+     "Ryze",
+     "Sion",
+     "Tristana",
+     "Urgot",
+     "Zilean"
+    ],
+    "roles": [
+     [
+      "jng",
+      "mid"
+     ],
+     [
+      "top"
+     ]
+    ],
+    "next": [
+     [
+      "Lux",
+      "mid",
+      0.2487
+     ],
+     [
+      "Amumu",
+      "jng",
+      0.1329
+     ],
+     [
+      "Syndra",
+      "mid",
+      0.0993
+     ],
+     [
+      "Ahri",
+      "mid",
+      0.0803
+     ],
+     [
+      "Shaco",
+      "jng",
+      0.0787
+     ]
+    ],
+    "lost": []
+   },
+   {
+    "turn": 18,
+    "us": true,
+    "gone": [
+     "Alistar",
+     "Aurelion Sol",
+     "Azir",
+     "Bard",
+     "Braum",
+     "Cho'Gath",
+     "Darius",
+     "Draven",
+     "Evelynn",
+     "Fizz",
+     "Gangplank",
+     "Hecarim",
+     "Jax",
+     "Jinx",
+     "Kassadin",
+     "Katarina",
+     "Kha'Zix",
+     "Lucian",
+     "Lulu",
+     "Miss Fortune",
+     "Orianna",
+     "Rakan",
+     "Ryze",
+     "Sion",
+     "Syndra",
+     "Tristana",
+     "Urgot",
+     "Zilean"
+    ],
+    "roles": [
+     [
+      "jng"
+     ],
+     [
+      "top"
+     ]
+    ],
+    "next": [
+     [
+      "Amumu",
+      "jng",
+      0.3139
+     ],
+     [
+      "Shaco",
+      "jng",
+      0.1844
+     ],
+     [
+      "Lillia",
+      "jng",
+      0.0931
+     ],
+     [
+      "Nidalee",
+      "jng",
+      0.0626
+     ],
+     [
+      "Viego",
+      "jng",
+      0.059
+     ]
+    ],
+    "lost": []
+   },
+   {
+    "turn": 19,
+    "us": false,
+    "gone": [
+     "Alistar",
+     "Aurelion Sol",
+     "Azir",
+     "Bard",
+     "Braum",
+     "Cho'Gath",
+     "Darius",
+     "Draven",
+     "Evelynn",
+     "Fizz",
+     "Gangplank",
+     "Hecarim",
+     "Jax",
+     "Jinx",
+     "Kassadin",
+     "Katarina",
+     "Kha'Zix",
+     "Lucian",
+     "Lulu",
+     "Miss Fortune",
+     "Nidalee",
+     "Orianna",
+     "Rakan",
+     "Ryze",
+     "Sion",
+     "Syndra",
+     "Tristana",
+     "Urgot",
+     "Zilean"
+    ],
+    "roles": [
+     [],
+     [
+      "top"
+     ]
+    ],
+    "next": [
+     [
+      "Sett",
+      "top",
+      0.2165
+     ],
+     [
+      "Quinn",
+      "top",
+      0.1367
+     ],
+     [
+      "Gnar",
+      "top",
+      0.1335
+     ],
+     [
+      "Malphite",
+      "top",
+      0.0766
+     ],
+     [
+      "Renekton",
+      "top",
+      0.0726
+     ]
+    ],
+    "lost": []
+   }
+  ]
+ },
  "jungler": {
   "file": "chances-2030-05-15.bin",
   "cases": [

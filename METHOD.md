@@ -255,7 +255,7 @@ The settings were learned on 2025 and tested on 2026. Then they were learned on 
 
 What a line is about is decided by written rules and a list of short names, not by a language model. They work offline and can be read in
 `web/js/model/kinds.js`. The reading is always shown and can be changed. A line that fits no graded kind gets no number. Win rates get an answer
-but no number, because they do not come back (section 9). The league rates are those of the team's own league
+but no number, because they do not come back (section 11). The league rates are those of the team's own league
 after its newest match, and the page names the day. In the LCS the promotion tournament of those weeks counts in them. The made-up league shows the rates
 of the LCS.
 
@@ -277,7 +277,60 @@ The prototype asked for the last place the jungler was seen. Half a minute to tw
 64%<!--=map.real.ours.mean:%-->. With the start known it is 70%<!--=map.real.start_known.mean:%-->, and
 70%<!--=map.real.start_only.mean:%--> without any sighting. So the app asks one question, where the first camp was, and not two.
 
-## 9. What did not work
+## 9. The draft, move by move
+
+`moves.py` answers three questions at any moment of a draft. All counts come from earlier days and fade within weeks: after 60 days a pick counts a
+third for the order of the roles, after 20 days for a champion. How much each part weighs was fitted on 2025 and used for 2026 as it is.
+
+**What do they pick next?** For every role that is still open and every champion that is still there
+
+    weight = readiness of the role × chance that the player takes it × readiness of the champion      (each with its own exponent)
+
+The first part says how often teams fill that role at this point when it is open, separately for the first game of a series and later ones. The second is
+the forecast of section 6 with all bans so far. The third says how often the champion goes at this point, whoever plays it. The exponents are
+0.83<!--=moves.weights.first.0:.2f-->, 0.95<!--=moves.weights.first.1:.2f--> and 0.46<!--=moves.weights.first.2:.2f--> for the first six picks and
+1.31<!--=moves.weights.second.0:.2f-->, 0.85<!--=moves.weights.second.1:.2f--> and 0.17<!--=moves.weights.second.2:.2f--> for the last four: late in a draft it matters
+which role is missing, and hardly any more what is in fashion.
+
+**What are the last four bans?** They are aimed at the roles the other team still has open. So a ban follows from what the players of those roles are likely to
+take, and a little from what is banned at that point these weeks (exponents 1.07<!--=moves.weights.ban.0:.2f--> and 0.26<!--=moves.weights.ban.1:.2f-->).
+
+| The real move is one of five names, 2026 | LCS | LEC | Both |
+| --- | ---: | ---: | ---: |
+| Next pick, First Clear | 53%<!--=moves.2026.LCS.next.ours.mean:%--> | 57%<!--=moves.2026.LEC.next.ours.mean:%--> | 55%<!--=moves.2026.all.next.ours.mean:%--> (53%<!--=moves.2026.all.next.ours.range.0:%--> to 57%<!--=moves.2026.all.next.ours.range.1:%-->) |
+| Next pick, the five picked most lately | 32%<!--=moves.2026.LCS.next.lately.mean:%--> | 36%<!--=moves.2026.LEC.next.lately.mean:%--> | 34%<!--=moves.2026.all.next.lately.mean:%--> |
+| Last four bans, First Clear | 44%<!--=moves.2026.LCS.second_bans.ours.mean:%--> | 44%<!--=moves.2026.LEC.second_bans.ours.mean:%--> | 44%<!--=moves.2026.all.second_bans.ours.mean:%--> (41%<!--=moves.2026.all.second_bans.ours.range.0:%--> to 47%<!--=moves.2026.all.second_bans.ours.range.1:%-->) |
+| Last four bans, the five banned most lately | 24%<!--=moves.2026.LCS.second_bans.lately.mean:%--> | 34%<!--=moves.2026.LEC.second_bans.lately.mean:%--> | 29%<!--=moves.2026.all.second_bans.lately.mean:%--> |
+
+**Can it wait?** Between two turns of ours the other team has one to three moves. A champion is still there if every one of them is something else, so the chance
+that it is gone is one minus the product of those chances. The test asks at every pick of every draft of 2026 about the five likeliest champions of each open role,
+leaves out what the team itself took, and looks whether the other team had taken or banned the rest by its next turn.
+
+| Chance of being gone | said | was | champions |
+| --- | ---: | ---: | ---: |
+| under 5% | 2%<!--=moves.2026.all.wait.bands.0.said:%--> | 2%<!--=moves.2026.all.wait.bands.0.came:%--> | 13,850<!--=moves.2026.all.wait.bands.0.n:,--> |
+| 5% to 15% | 9%<!--=moves.2026.all.wait.bands.1.said:%--> | 10%<!--=moves.2026.all.wait.bands.1.came:%--> | 12,381<!--=moves.2026.all.wait.bands.1.n:,--> |
+| 15% to 30% | 20%<!--=moves.2026.all.wait.bands.2.said:%--> | 21%<!--=moves.2026.all.wait.bands.2.came:%--> | 4,925<!--=moves.2026.all.wait.bands.2.n:,--> |
+| 30% and more | 38%<!--=moves.2026.all.wait.bands.3.said:%--> | 32%<!--=moves.2026.all.wait.bands.3.came:%--> | 1,001<!--=moves.2026.all.wait.bands.3.n:,--> |
+
+The log-loss is 0.266<!--=moves.2026.all.wait.loss:.3f-->. Somebody who knows how often champions go at each turn, but not which ones, gets
+0.300<!--=moves.2026.all.wait.turn_alone:.3f-->. The highest chances are a little too high, so the board calls a champion urgent from 15% and not from half.
+
+**What the test makes easier than a real draft.** The roles of earlier picks are taken as known. A flex pick hides its role for a while, and on the board the
+coach decides which seat it takes. Drafts with a missing turn are left out.
+
+## 10. Who wins the series?
+
+Every team has a rating, two ratings give the chance of a game, and after each game both move towards the result, by more if it was a surprise (Elo,
+`strength.py`). A series is played until somebody has won enough games, each with the same chance. The two settings, a step of
+32<!--=strength.step--> and 30%<!--=strength.carry:%--> of a rating carried over the winter, were chosen on 2025.
+
+Over 209<!--=strength.2026.all.series--> series of 2026 the favourite was given 64%<!--=strength.2026.all.said:%--> on average and won
+67%<!--=strength.2026.all.won:%-->. The log-loss is 0.597<!--=strength.2026.all.loss:.3f-->, a coin gets 0.693<!--=strength.2026.all.coin:.3f-->. The clearest quarter of
+the favourites was given 81%<!--=strength.2026.all.steps.3.said:%--> and won 85%<!--=strength.2026.all.steps.3.won:%-->. The rating knows results and nothing else: no
+draft, no patch, no change of players.
+
+## 11. What did not work
 
 * **Win rates.** Lines 15 points or more from a team's own win rate: a player on a champion claimed
   24.5<!--=dropped.win_rates.player_on_champion.claimed:.1pt--> and delivered −2.8<!--=dropped.win_rates.player_on_champion.delivered:.1pt-->, a team with
@@ -293,7 +346,7 @@ The prototype asked for the last place the jungler was seen. Half a minute to tw
   well-known one 19.7<!--=dropped.time_to_lock.ten_or_more_games.seconds:.1f-->.
 * **A sighting of the jungler**, once the start is known (section 8).
 
-## 10. What we decided after seeing 2026
+## 12. What we decided after seeing 2026
 
 This matters for how much to trust the numbers of 2026.
 
@@ -302,19 +355,21 @@ This matters for how much to trust the numbers of 2026.
 * 2025 is the guard. No threshold and no setting was tuned on it. But it was scored again for every version of the method, so it is not a sealed exam either.
   One late change was made with both seasons in view: one model of picks where there had been two.
 * The rule of thumb was added last, after a review asked for it. Nothing in the method was changed because of it.
+* Sections 9 and 10 came last. Their settings and weights were chosen on 2025. Which parts belong into the forecast of the next pick was decided among six
+  versions with the results of both seasons in view, and the differences between them were small: 55% to 57% of the picks of 2026.
 * An earlier version was unfair to the sheet. It compared the sheet's number, which mixes both sides of the map, with the league rate of one side. That made
   the sheet look worse than it is. Now both are averages over both sides, and what is graded is exactly what the app shows.
 * Two rules had looked ahead: one habit used the median of the whole season as its threshold, and some used the roles that champions had later. Both
   now use only what was known that day. A test changes the future and fails if an earlier forecast moves.
 
-## 11. A league whose truth we know
+## 13. A league whose truth we know
 
 `league.py` invents eight teams and decides how often each of them does what. Four have a real habit, one always bans the same champion, one has a
 signature pick, two have nothing. It plays a season and writes the same tables the feeds would give. The whole pipeline runs on it, and the tests check that
 the real habits are kept and close to their true chance, that the teams without habits stay ordinary, and that bans follow the opponent but not a
 random other team. This is how we know that the pipeline measures and does not imagine.
 
-## 12. Limits
+## 14. Limits
 
 * **Small effects.** Most of any miss is the luck of a few games, and a rule of thumb is nearly as good for the number (section 4). The numbers above are averages. A single kept line is wrong often, and one match proves nothing in either direction. The Record page
   lists every match of our team, also the bad ones.

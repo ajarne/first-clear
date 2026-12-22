@@ -66,7 +66,9 @@ let lastPage = "";
 async function route() {
   const turn = ++latest;
   const { page, id, params } = address();
-  const slow = setTimeout(() => fill(view, el("p.lead", { role: "status" }, "Loading")), 600);
+  const slow = setTimeout(() => {
+    if (turn === latest) fill(view, el("p.lead", { role: "status" }, "Loading"));
+  }, 600);
   try {
     const [index, book] = await Promise.all([loadIndex(), loadRecord()]);
     const known = index.series.some((s) => s.id === id);
@@ -88,8 +90,9 @@ async function route() {
     caution.hidden = !warned.length;
     fill(caution, el("b", null, "Careful. "), warned.join(" "));
     document.title = `${PAGES[page].name}${PAGES[page].needsMatch ? `, ${series.against}` : ""} - First Clear`;
-    fill(view);
-    view.className = `page-${page}`;
+    // Every page draws into a box of its own. One that is still loading when somebody moves on finishes where nobody sees it.
+    const root = el(`div.page-${page}`);
+    fill(view, root);
     if (!same) scrollTo(0, 0);
     const set = (/** @type {Record<string, string | null>} */ changes) => {
       const next = new URLSearchParams(params);
@@ -99,7 +102,7 @@ async function route() {
     };
     // the made-up league has no record of its own, it shows the real one
     const league = index.league in book.paste.now ? index.league : book.home_league;
-    const done = await PAGES[page].draw(view, { index, book, league, series, params, set, who });
+    const done = await PAGES[page].draw(root, { index, book, league, series, params, set, who });
     if (turn === latest) cleanUp = done ?? null;
     else done?.();
     if (held)

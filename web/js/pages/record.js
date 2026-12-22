@@ -130,6 +130,7 @@ export function recordPage(root, { index, book, league }) {
       ),
     ),
     ruleOfThumb(book, year, before),
+    draftMoves(book, year),
     whoWins(book, year),
     calibration(season.calibration, year),
     kinds(book),
@@ -138,6 +139,62 @@ export function recordPage(root, { index, book, league }) {
   );
   draw();
   return () => stops.splice(0).forEach((stop) => stop());
+}
+
+/**
+ * The draft move by move: the next pick, the late bans, and whether a champion could wait.
+ * @param {ScoreBook} book
+ * @param {string} year
+ */
+function draftMoves(book, year) {
+  const { next, second_bans: late, wait } = book.moves[year].all;
+  return el(
+    "section.wins.moves",
+    null,
+    el(
+      "div",
+      null,
+      el("h2", null, "The draft, move by move"),
+      el(
+        "p",
+        null,
+        `Five names held the real next pick ${percent(next.ours.mean)} of the time, in ${plural(next.moves, "pick")} of ${year}. The five champions picked most in those weeks held ${percent(next.lately.mean)}. For the last four bans it was ${percent(late.ours.mean)} against ${percent(late.lately.mean)}.`,
+      ),
+      el(
+        "p",
+        null,
+        `Can a pick wait? ${plural(wait.checks, "time")} the draft board said how likely a champion is gone before the team picks again. The table compares that with what happened. What each part of the forecast counts was learned on ${book.moves.chosen_on}.`,
+      ),
+    ),
+    el(
+      "table",
+      null,
+      el(
+        "thead",
+        null,
+        el(
+          "tr",
+          null,
+          ["Gone before the next turn", "said", "was", "champions"].map((h) => el("th", { scope: "col" }, h)),
+        ),
+      ),
+      el(
+        "tbody",
+        null,
+        wait.bands.map((band, i) => {
+          const to = wait.bands[i + 1]?.from;
+          return el(
+            "tr",
+            null,
+            el("td", null, to ? `${percent(band.from)} to ${percent(to)}` : `${percent(band.from)} and more`),
+            el("td", null, percent(band.said)),
+            el("td", null, percent(band.came)),
+            el("td", null, count(band.n)),
+          );
+        }),
+      ),
+    ),
+  );
 }
 
 /**
