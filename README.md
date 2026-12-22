@@ -18,8 +18,8 @@ jungler is, and what on the usual scouting sheet is only luck. Every number was 
 2. **[Draft](https://ajarne.github.io/first-clear/#/draft)** is a draft board for a whole Fearless series. Press **Draft against
    LYON**: you draft for Cloud9, the forecast drafts for LYON. On your turn it answers the question of every draft, *can it
    wait?*, with the chance that a champion is gone before you pick again. The five games stand side by side, and every pick
-   leaves the pools of both teams. Before game five you see who has run dry. Keep up to three versions, send one as a link,
-   or print the series on one page.
+   leaves the pools of both teams. Before game five you see who has run dry
+   ([a series after four games](https://ajarne.github.io/first-clear/#/draft/s3000378?game=4&draft=HkKAKDqqyCitDGIk2qFlRYXVKBG0MSHEJh0ghAKKo6KMkMrHpIxGESahANMRnENEy3RAoNIAKDqqyCkM0MQL2wyPKsohGawLJreQprsExAKKo6KMkMXLBbQmkzbRJFIIsBAjcyBEwUYAABM)). Keep up to three versions, send one as a link, or print the series on one page.
 3. **[Sheet](https://ajarne.github.io/first-clear/#/sheet)** is the usual scouting sheet with a focus ring. Turn it from *last 20
    games* to *next game* and watch luck go out of focus.
 4. **[Map](https://ajarne.github.io/first-clear/#/map)** says when the enemy jungler is on which half, once the first camp was seen.
