@@ -1,13 +1,14 @@
-# How the WebStorm review changed First Clear
+# 445 warnings after a change that passed every test
 
-First Clear helps a coach decide which claims on a scouting sheet deserve another look. Its own code needed the
-same treatment. A change to the shared controls passed TypeScript, lint and unit tests. The next WebStorm inspection
-reported **445 function signature warnings**, up from **67**. One shared declaration accounted for many of them.
+A change to the shared controls of First Clear passed the type checker, the linter and every unit test. WebStorm's next inspection
+reported **445 function signature warnings**, up from **67**. An agent had written the change, and the IDE was the first to disagree.
 
-Claude Code built the prototype and the first end-to-end implementation. Codex reviewed the draft workflow, added
-the rehearsal and used JetBrains WebStorm's command-line inspections to check the revision. Claude Code then added the plan
-page, the draft board and the odds. The agent work ran separately from WebStorm. The following examples show which decisions
-came from the IDE reports and which came from tests of the product.
+First Clear tells a coach which claims about an opponent will not hold. This is the story of the same treatment for its own code: what
+JetBrains WebStorm found that the other tools had let through, and which checks we needed that no tool has.
+
+Claude Code built the prototype and the first end-to-end implementation. Codex reviewed the draft workflow, added the rehearsal and ran
+WebStorm's command-line inspections on every revision. Claude Code then added the plan page, the draft board and the odds. The agent work
+ran separately from WebStorm.
 
 ## The report that got worse
 
