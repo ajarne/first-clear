@@ -3,15 +3,16 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <!-- The page may only talk to the server it came from, so pasted lines cannot be sent anywhere else. -->
+    <!-- The page may only talk to the server it came from, so pasted lines cannot be sent anywhere else. The one exception:
+         pictures of champions come from Riot's server for static data. -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'"
+      content="default-src 'self'; img-src 'self' data: https://ddragon.leagueoflegends.com; object-src 'none'; base-uri 'none'; form-action 'none'"
     />
     <title>First Clear</title>
     <meta
       name="description"
-      content="A League of Legends scouting sheet that was checked against the next match. Turn the ring to see which lines will still hold."
+      content="What a League of Legends opponent will most likely do next, and what to have ready. Checked against the next match."
     />
     <link rel="icon" href="img/icon.svg" type="image/svg+xml" />
     <link rel="manifest" href="manifest.webmanifest" />
@@ -24,7 +25,7 @@
     <a class="skip" href="#view">Skip to content</a>
     <header>
       <div class="top">
-        <a class="brand" href="#/sheet">
+        <a class="brand" href="#/plan">
           <svg viewBox="0 0 32 32" aria-hidden="true">
             <circle cx="16" cy="16" r="13" />
             <circle class="dot" cx="16" cy="16" r="5" />
@@ -33,10 +34,11 @@
         </a>
         <div class="match" id="match"></div>
         <nav class="tabs" id="tabs" aria-label="Pages">
-          <a href="#/sheet" data-page="sheet">Sheet</a>
-          <a href="#/yours" data-page="yours">Your sheet</a>
+          <a href="#/plan" data-page="plan">Plan</a>
           <a href="#/draft" data-page="draft">Draft</a>
           <a href="#/map" data-page="map">Map</a>
+          <a href="#/sheet" data-page="sheet">Sheet</a>
+          <a href="#/yours" data-page="yours">Your sheet</a>
           <a href="#/record" data-page="record">Record</a>
         </nav>
         <button class="bright" id="bright" type="button" aria-label="Bright view" aria-pressed="false">

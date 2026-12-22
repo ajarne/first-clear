@@ -2,7 +2,7 @@ import { AxeBuilder } from "@axe-core/playwright";
 import { expect, latest, test } from "./league.js";
 
 test("nothing sticks out on any page", async ({ page }) => {
-  for (const where of ["sheet", "yours", "draft", "map", "record", "print"]) {
+  for (const where of ["plan", "sheet", "yours", "draft", "map", "record", "print"]) {
     await page.goto(`/#/${where}`);
     if (where === "yours") await page.getByRole("button", { name: "Use an example" }).click();
     if (where === "draft") {
@@ -19,7 +19,7 @@ test("nothing sticks out on any page", async ({ page }) => {
 });
 
 test("the evidence slides up and can be closed", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/#/sheet");
   const why = page.getByRole("complementary", { name: "Why" });
   await expect(why).toBeHidden();
   // by its text: "the first one" is another line once the list has sorted itself
@@ -36,7 +36,7 @@ test("the evidence slides up and can be closed", async ({ page }) => {
 });
 
 test("the ring turns with a thumb", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/#/sheet");
   const ring = page.getByRole("slider");
   await ring.press("Home");
   const box = await ring.boundingBox();

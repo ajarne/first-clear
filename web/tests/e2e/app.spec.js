@@ -3,19 +3,58 @@ import { book, expect, index, latest, next, series, test } from "./league.js";
 
 const ring = (/** @type {import("@playwright/test").Page} */ page) => page.getByRole("slider");
 
-test("opens with the answer for the latest match and says that the league is made up", async ({ page }) => {
+/** The opening bans to expect in the first game, as the pages have to say them. */
+const likelyBans = series(latest.id)
+  .sheets[1].filter((l) => l.id.startsWith("ban1:"))
+  .sort((a, b) => b.expect - a.expect)
+  .map((l) => ({ champion: l.id.slice(5), chance: `${Math.round(l.expect * 100)}%` }));
+
+test("opens with what to expect in the latest match and what to have ready", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByText("Made-up league.")).toBeVisible();
+  await expect(page.getByText("Practice league.")).toBeVisible();
   await expect(page.getByLabel(`${index.us} against`)).toHaveValue(latest.id);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    `${latest.kept} lines about ${latest.against} to prepare for`,
+  const [a, b, c] = likelyBans.map((l) => l.champion);
+  const title = page.getByRole("heading", { level: 1 });
+  await expect(title).toContainText(`likeliest opening bans: ${a}, ${b} and ${c}.`);
+  await expect(title).toContainText(/ Have .+ ready on .+\.$/);
+  const faces = page.locator(".faces li");
+  await expect(faces).toHaveCount(5);
+  for (const [i, { champion, chance }] of likelyBans.slice(0, 5).entries()) {
+    await expect(faces.nth(i)).toContainText(champion);
+    await expect(faces.nth(i)).toContainText(chance);
+  }
+});
+
+test("shows on the plan which of the expected bans came", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Show what happened" }).click();
+  const real = series(latest.id)
+    .games[0].draft.filter((a) => a[1] === "ban" && a[2] === 1 && a[0] <= 6)
+    .map((a) => a[3]);
+  const caught = likelyBans.slice(0, 5).filter((l) => real.includes(l.champion));
+  await expect(page.locator(".faces .hit")).toHaveCount(caught.length);
+  await expect(
+    page.getByText(new RegExp(`^In game 1 they opened with .*${caught.length} of ${real.length}`)),
+  ).toBeVisible();
+});
+
+test("a plan without pictures still says everything", async ({ page }) => {
+  await page.route("https://ddragon.leagueoflegends.com/**", (route) =>
+    route.fulfill({ status: 404, body: "" }),
+  );
+  await page.goto("/");
+  await expect(page.locator(".faces li").first()).toContainText(likelyBans[0].champion);
+  await expect(page.locator(".faces img")).toHaveCount(0);
+  await expect(page.locator(".faces .face").first()).toHaveAttribute(
+    "data-initials",
+    likelyBans[0].champion.replace(/[^A-Za-z ]/g, "").slice(0, 2),
   );
 });
 
 test.describe("with motion", () => {
   test.use({ contextOptions: { reducedMotion: "no-preference" } });
   test("the ring turns once by itself, and only on the first visit", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/#/sheet");
     const title = page.getByRole("heading", { level: 1 });
     await expect(title).toHaveText(`${latest.standsOut} lines about ${latest.against} stand out`);
     await expect(title).toHaveText(`${latest.kept} lines about ${latest.against} to prepare for`);
@@ -28,7 +67,7 @@ test.describe("with motion", () => {
 });
 
 test("the ring works with the keyboard and by dragging", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/#/sheet");
   await ring(page).press("Home");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     `${latest.standsOut} lines about ${latest.against} stand out`,
@@ -63,7 +102,7 @@ test("the ring stays where it is while it turns", async ({ page }) => {
 });
 
 test("every line explains itself, and shows what happened", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/#/sheet");
   const line = series(latest.id).sheets[1].find((l) => l.kept && l.id.startsWith("ban1"));
   if (!line) throw new Error("no ban is kept");
   const champion = line.id.split(":")[1];
@@ -83,7 +122,7 @@ test("every line explains itself, and shows what happened", async ({ page }) => 
 });
 
 test("the other team, another match, and one page to print", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/#/sheet");
   await page.getByRole("button", { name: index.us, exact: true }).click();
   await expect(page.getByRole("heading", { level: 1 })).toContainText(`about ${index.us}`);
   await page.getByLabel(`${index.us} against`).selectOption(next.id);
@@ -176,7 +215,7 @@ test("the draft follows what is gone", async ({ page }) => {
 
   await page.goto(`/#/draft/${next.id}`);
   const bans = page.getByRole("table").first();
-  const likeliest = await bans.getByRole("row").nth(1).getByRole("cell").first().innerText();
+  const likeliest = await bans.locator(".champ b").first().innerText();
   await page.getByLabel("Champions that are gone").fill(`${likeliest}, nobody`);
   await page.getByRole("button", { name: "Add" }).click();
   await expect(bans).toContainText(likeliest); // a name that does not exist adds nothing
@@ -208,9 +247,9 @@ test("champion names are never cut off", async ({ page }) => {
         "true",
       );
       const cut = await page
-        .locator(".chances td:first-child")
-        .evaluateAll((cells) =>
-          cells.filter((c) => c.scrollWidth > c.clientWidth + 1).map((c) => c.textContent),
+        .locator(".chances .champ b")
+        .evaluateAll((names) =>
+          names.filter((c) => c.scrollWidth > c.clientWidth + 1).map((c) => c.textContent),
         );
       expect(cut, `${width}, game ${game}`).toEqual([]);
     }
@@ -294,7 +333,7 @@ test.describe("with broken files", () => {
   test("says what is wrong and tries again", async ({ page }) => {
     const file = `**/league/${latest.id}.json`;
     await page.route(file, (route) => route.fulfill({ status: 404, body: "" }));
-    await page.goto("/");
+    await page.goto("/#/sheet");
     await expect(page.getByRole("alert")).toContainText(`league/${latest.id}.json is missing`);
     await page.unroute(file);
     await page.getByRole("button", { name: "Try again" }).click();
@@ -309,7 +348,7 @@ test.describe("with broken files", () => {
 test("works without a network once it was open", async ({ browser }) => {
   const context = await browser.newContext({ serviceWorkers: "allow" });
   const page = await context.newPage();
-  await page.goto("/");
+  await page.goto("/#/sheet");
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.reload();
   await expect(page.getByRole("heading", { level: 1 })).toContainText("to prepare for");
@@ -320,7 +359,7 @@ test("works without a network once it was open", async ({ browser }) => {
 });
 
 for (const theme of ["dark", "bright"])
-  for (const where of ["sheet", "yours", "draft", "map", "record", "print"])
+  for (const where of ["plan", "sheet", "yours", "draft", "map", "record", "print"])
     test(`${where} can be used by everybody, ${theme} view`, async ({ page }) => {
       await page.addInitScript(
         (bright) => localStorage.setItem("bright", bright),
@@ -478,7 +517,7 @@ test("an opening ban on the scouting sheet becomes a rehearsal with that champio
   const line = series(latest.id).sheets[1].find((l) => l.kept && l.id.startsWith("ban1:"));
   if (!line) throw new Error("No opening ban");
   const name = line.id.split(":")[1];
-  await page.goto("/");
+  await page.goto("/#/sheet");
   await page.getByRole("button", { name: new RegExp(`^Ban ${name} in phase one`) }).click();
   await page
     .getByRole("link", { name: `Rehearse ${/^[aeiou]/i.test(name) ? "an" : "a"} ${name} ban` })

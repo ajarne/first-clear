@@ -8,6 +8,7 @@ import { rehearsal } from "../ui/rehearsal.js";
 import { partsOf } from "../model/words.js";
 import { apart, label, rule, scale, sized } from "../ui/chart.js";
 import { segmented, teamSwitch } from "../ui/controls.js";
+import { face } from "../ui/face.js";
 
 /** @import { Context } from "../main.js" */
 /** @import { Role, ScoreBook } from "../types" */
@@ -174,10 +175,8 @@ export function draftPage(root, context) {
       bans,
       el("h2", null, "Opening bans"),
       table(
-        ["", "played by", "games", "chance"],
         likely.map(({ champion, chance }) => [
-          mark(shown && real.includes(champion), champion),
-          ...playedBy(champion),
+          mark(shown && real.includes(champion), champion, playedBy(champion)),
           chance,
         ]),
       ),
@@ -200,13 +199,12 @@ export function draftPage(root, context) {
   /**
    * Who of the other team plays it, and how often?
    * @param {string} champion
-   * @returns {[string, string]}
    */
   function playedBy(champion) {
     const [most] = series.pools[1 - who]
       .filter((p) => p.games[champion])
       .sort((a, b) => b.games[champion] - a.games[champion]);
-    return most ? [most.name, String(most.games[champion])] : ["", ""];
+    return most ? `${most.name}, ${plural(most.games[champion], "game")}` : "";
   }
 
   function drawPicks() {
@@ -228,20 +226,13 @@ export function draftPage(root, context) {
         null,
         el("h3", null, player.name, el("span.quiet", null, ` ${ROLES[role]}`)),
         table(
-          ["", "games", "chance"],
           likely.map(([champion, chance]) => [
-            mark(shown && champion === real, champion),
-            String(games[champion] ?? 0),
+            mark(shown && champion === real, champion, plural(games[champion] ?? 0, "game")),
             chance,
           ]),
         ),
         shown && real && !hit
-          ? el(
-              "p.small",
-              null,
-              mark(true, real),
-              el("span.quiet", null, ` ${plural(games[real] ?? 0, "game")} before`),
-            )
+          ? el("p.small", null, mark(true, real, `${plural(games[real] ?? 0, "game")} before`))
           : null,
       );
     });
@@ -303,24 +294,29 @@ export function draftPage(root, context) {
 }
 
 /**
- * A name, with a filled dot if it really happened.
+ * A champion with a word about it, and a filled dot if it really happened.
  * @param {boolean} happened
  * @param {string} champion
+ * @param {string} note
  */
-const mark = (happened, champion) =>
+const mark = (happened, champion, note) =>
   el(
     "span",
-    { class: happened ? "did" : "" },
-    happened ? el("i.mark.yes", { title: "This is what they did" }) : null,
-    champion,
+    { class: `champ${happened ? " did" : ""}` },
+    face(champion),
+    el(
+      "span",
+      null,
+      el("b", null, champion, happened ? el("i.mark.yes", { title: "This is what they did" }) : null),
+      note ? el("small", null, note) : null,
+    ),
   );
 
 /**
  * A small table. The last column is a chance and gets a bar behind the row.
- * @param {string[]} heads
- * @param {[HTMLElement, ...string[], number][]} rows
+ * @param {[HTMLElement, number][]} rows
  */
-function table(heads, rows) {
+function table(rows) {
   return el(
     "table.chances",
     null,
@@ -330,21 +326,20 @@ function table(heads, rows) {
       el(
         "tr",
         null,
-        heads.map((h, i) => el("th", { scope: "col" }, h || (i ? "" : el("span.vh", null, "champion")))),
+        ["Champion", "Chance"].map((h) => el("th", { scope: "col" }, el("span.vh", null, h))),
       ),
     ),
     el(
       "tbody",
       null,
-      rows.map((row) => {
-        const chance = /** @type {number} */ (row.at(-1));
-        return el(
+      rows.map(([entry, chance]) =>
+        el(
           "tr",
           { style: { "--chance": chance.toFixed(3) } },
-          row.slice(0, -1).map((cell) => el("td", null, cell)),
+          el("td", null, entry),
           el("td", null, percent(chance)),
-        );
-      }),
+        ),
+      ),
     ),
   );
 }

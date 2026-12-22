@@ -5,6 +5,7 @@ import { whatIsLeft } from "../model/pool.js";
 import { hardestBans, openingTrios, rehearse, stressTest } from "../model/rehearsal.js";
 import { cautions } from "../model/words.js";
 import { practice } from "./depth.js";
+import { face } from "./face.js";
 
 /** @import { Context } from "../main.js" */
 /** @import { Pool } from "../types" */
@@ -94,7 +95,11 @@ export function rehearsal(box, { series, who, index, book, params }) {
         choices.map((name) => el("option", { value: name }, name)),
       ),
     );
-    fill(slots, inputs);
+    const faces = inputs.map(() => el("span"));
+    fill(
+      slots,
+      inputs.map((input, i) => el("div.slot", null, faces[i], input)),
+    );
     const preset = (/** @type {string} */ name, /** @type {string[]} */ picks) =>
       el(
         "button.button",
@@ -126,6 +131,7 @@ export function rehearsal(box, { series, who, index, book, params }) {
     function prepare(report = null) {
       note.hidden = true;
       const bans = inputs.map((input) => input.value).filter(Boolean);
+      inputs.forEach((input, i) => fill(faces[i], input.value ? face(input.value) : null));
       for (const input of inputs)
         for (const option of input.options)
           option.disabled = option.value !== input.value && bans.includes(option.value);
@@ -156,8 +162,13 @@ export function rehearsal(box, { series, who, index, book, params }) {
                 type: "button",
                 onclick: () => show(tests.find((test) => test.i === i)),
               },
-              el("span", null, "Take away ", el("b", null, picked)),
-              el("span.small", null, plural(p.games[picked], "game")),
+              face(picked),
+              el(
+                "span",
+                null,
+                el("span", null, "Take away ", el("b", null, picked)),
+                el("span.small", null, plural(p.games[picked], "game")),
+              ),
             )
           : null;
       });
@@ -219,9 +230,14 @@ export function rehearsal(box, { series, who, index, book, params }) {
             backups[i],
             changed && pick
               ? [
-                  el("span.quiet", null, "Switch to "),
-                  el("b", null, pick),
-                  ` · ${plural(p.games[pick], "game")}`,
+                  face(pick),
+                  el(
+                    "span",
+                    null,
+                    el("span.quiet", null, "Switch to "),
+                    el("b", null, pick),
+                    el("span.small", null, plural(p.games[pick], "game")),
+                  ),
                 ]
               : pick
                 ? `Keep ${pick}`
