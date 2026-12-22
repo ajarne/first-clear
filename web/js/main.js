@@ -69,8 +69,14 @@ let lastPage = "";
 async function route() {
   const turn = ++latest;
   const { page, id, params } = address();
+  const root = el(`div.page-${page}`);
+  const loading = el("p.lead", { role: "status" }, "Loading");
   const slow = setTimeout(() => {
-    if (turn === latest) fill(view, el("p.lead", { role: "status" }, "Loading"));
+    if (turn !== latest) return;
+    // A plan can still be fetching its tables after its container is mounted.
+    // Keep that container in the document so the finished plan stays visible.
+    if (view.contains(root)) view.prepend(loading);
+    else fill(view, loading);
   }, 600);
   try {
     const [index, book] = await Promise.all([loadIndex(), loadRecord()]);
@@ -94,8 +100,8 @@ async function route() {
     fill(caution, el("b", null, "Careful. "), warned.join(" "));
     document.title = `${PAGES[page].name}${PAGES[page].needsMatch ? `, ${series.against}` : ""} - First Clear`;
     // Every page draws into a box of its own. One that is still loading when somebody moves on finishes where nobody sees it.
-    const root = el(`div.page-${page}`);
-    fill(view, root);
+    if (view.contains(loading)) view.append(root);
+    else fill(view, root);
     if (!same) scrollTo(0, 0);
     const set = (/** @type {Record<string, string | null>} */ changes) => {
       const next = new URLSearchParams(params);
@@ -114,6 +120,7 @@ async function route() {
     if (turn === latest) failed(error);
   } finally {
     clearTimeout(slow);
+    loading.remove();
   }
 }
 

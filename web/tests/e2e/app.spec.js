@@ -560,3 +560,15 @@ test("an opening ban on the scouting sheet becomes a rehearsal with that champio
   await expect(page.locator(".leaves h2").first()).toBeFocused();
   await expect(page.locator(".formation")).not.toContainText(name);
 });
+
+test("the opening plan survives a slow probability table", async ({ page }) => {
+  // Hold the final request until the status message is visible, even on a fast machine.
+  await page.route("**/chances-*.bin", async (route) => {
+    await page.getByText("Loading", { exact: true }).waitFor();
+    await route.continue();
+  });
+  await page.goto("/", { waitUntil: "commit" });
+  await expect(page.getByRole("button", { name: "Show what happened" })).toBeVisible({ timeout: 5000 });
+  await expect(page.getByText("Loading", { exact: true })).toHaveCount(0);
+  await expect(page.locator(".faces li")).toHaveCount(5);
+});

@@ -11,6 +11,18 @@ const options = (/** @type {Page} */ page) => page.locator("button.option");
 async function begin(page, id = latest.id) {
   await page.goto(`/#/draft/${id}`);
   await page.getByRole("button", { name: /^Draft against / }).click();
+  await expect(title(page)).toContainText("Your ban.");
+}
+
+/** Wait for the hash change to draw the new board before reading whose turn it is.
+ * @param {Page} page @param {number} game */
+async function nextGame(page, game) {
+  await page.getByRole("button", { name: `Draft game ${game}` }).click();
+  await expect(page.getByRole("button", { name: `Game ${game}`, exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(title(page)).toContainText("Your ban.");
 }
 
 /** Your next turn: ban or pick the first name. The other team answers by itself. @param {Page} page */
@@ -31,11 +43,7 @@ test("a whole game against the forecast, and the next one without its picks", as
   const banned = await page.locator(".banned .vh").allInnerTexts();
   expect(new Set([...picked, ...banned]).size).toBe(20);
 
-  await page.getByRole("button", { name: "Draft game 2" }).click();
-  await expect(page.getByRole("button", { name: "Game 2", exact: true })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
+  await nextGame(page, 2);
   await expect(onCard(page, 1)).toHaveCount(10);
   for (let turn = 0; turn < 5; turn++) await move(page);
   for (const champion of await page.locator(".option b, .seats .taken b").allInnerTexts())
@@ -100,7 +108,7 @@ test("a draft travels as a link and writes over nothing", async ({ page, browser
   });
   await begin(page);
   for (let turn = 0; turn < 10; turn++) await move(page);
-  await page.getByRole("button", { name: "Draft game 2" }).click();
+  await nextGame(page, 2);
   for (let turn = 0; turn < 4; turn++) await move(page);
   await page.getByRole("button", { name: "Copy link" }).click();
   await expect(page.getByRole("button", { name: "Copied" })).toBeVisible();
@@ -154,14 +162,14 @@ test("the whole series fits on one page", async ({ page }) => {
     }
     await page.emulateMedia({ media: "screen" });
     await page.evaluate(() => dispatchEvent(new Event("afterprint")));
-    if (game < 5) await page.getByRole("button", { name: `Draft game ${game + 1}` }).click();
+    if (game < 5) await nextGame(page, game + 1);
   }
 });
 
 test("points out a champion that a changed game has used up", async ({ page }) => {
   await begin(page);
   for (let turn = 0; turn < 10; turn++) await move(page);
-  await page.getByRole("button", { name: "Draft game 2" }).click();
+  await nextGame(page, 2);
   for (let turn = 0; turn < 10; turn++) await move(page);
   const later = await page.locator(".side.blue .taken b").last().innerText();
   await page.getByRole("button", { name: "Game 1", exact: true }).click();
