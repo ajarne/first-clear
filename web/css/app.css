@@ -1841,7 +1841,7 @@ button.option:hover {
 }
 
 /* --- small screens ------------------------------------------------------------------------------------------------- */
-@media (min-width: 79.01rem) and (max-width: 96rem) {
+@media (min-width: 74.01rem) and (max-width: 96rem) {
   .board {
     grid-template-columns: minmax(0, 17.5rem) minmax(0, 1fr);
     gap: 2rem;
@@ -1851,6 +1851,18 @@ button.option:hover {
   }
   .chances {
     font-size: 0.95rem;
+  }
+}
+@media (min-width: 74.01rem) and (max-width: 79rem) {
+  .board {
+    grid-template-columns: minmax(0, 16rem) minmax(0, 1fr);
+    gap: 1.75rem;
+  }
+  .roles {
+    gap: 0.8rem;
+  }
+  .chances {
+    font-size: 0.92rem;
   }
 }
 @media (max-width: 96rem) {
@@ -1936,7 +1948,7 @@ button.option:hover {
     padding-right: 2.5rem;
   }
 }
-@media (max-width: 79rem) {
+@media (max-width: 74rem) {
   .board {
     grid-template-columns: minmax(0, 1fr);
     gap: 2rem;
