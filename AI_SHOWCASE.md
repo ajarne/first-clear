@@ -86,8 +86,8 @@ rate cut that to 26.0<!--=rule_of_thumb.2026.miss.stands_out.rule:.1pt-->. First
 25.6<!--=rule_of_thumb.2026.miss.stands_out.first_clear:.1pt-->. The small gap changed the pitch. The strongest
 reason to use the app is the order in which it asks a coach to review the lines.
 
-The [document tests](pipeline/tests/test_docs.py) compare annotated figures with the stored record. In a JetBrains IDE our plugin
-[Receipts for Numbers](https://github.com/ajarne/headwind/tree/main/jetbrains) does the same while somebody writes, and asks where a number
+The [document tests](pipeline/tests/test_docs.py) compare annotated figures with the stored record. Our plugin for JetBrains IDEs,
+[Receipts for Numbers](https://github.com/ajarne/headwind/tree/main/jetbrains), is written to do the same in the editor, and to ask where a number
 without a source comes from. The
 [contract tests](pipeline/tests/test_contract.py) make the browser and Python agree on shared calculations.
 These checks run on the public repository without exposing licensed matches.
