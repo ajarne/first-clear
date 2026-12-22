@@ -2221,21 +2221,25 @@ button.option:hover {
 
 .faces {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1.35fr)) repeat(2, minmax(0, 0.85fr));
-  gap: 1.3rem;
-  align-items: end;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1.1rem;
   margin: 1rem 0 0.9rem;
 }
 .faces li {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0 0.5rem;
-  align-items: baseline;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
   position: relative;
+}
+/* a square for the picture, so that all names stand on one line */
+.faces .rest::before {
+  content: "";
+  grid-area: 1 / 1 / 2 / 2;
+  aspect-ratio: 1;
 }
 .faces .face,
 .faces .chance-ring {
-  grid-area: 1 / 1 / 2 / 3;
+  grid-area: 1 / 1 / 2 / 2;
   place-self: center;
 }
 .faces .face {
@@ -2253,25 +2257,31 @@ button.option:hover {
 .faces .chance-ring .on {
   stroke: var(--who);
 }
+.faces .rest .face {
+  width: 68%;
+}
+.faces .rest .chance-ring {
+  width: 79%;
+}
 .faces b {
-  margin-top: 0.5rem;
+  margin-top: 0.6rem;
   font-weight: 600;
-  font-size: 1.2rem;
+  font-size: 1.1rem;
   line-height: 1.2;
 }
 .faces .chance {
   font-weight: 600;
-  font-size: 1.2rem;
+  font-size: 1.45rem;
+  line-height: 1.25;
   font-variant-numeric: tabular-nums;
 }
-.faces .rest b,
 .faces .rest .chance {
-  font-size: 1rem;
+  font-size: 1.1rem;
+  line-height: calc(1.25 * 1.45rem);
 }
 .faces .quiet {
-  grid-column: 1 / -1;
-  font-size: 0.95rem;
-  line-height: 1.3;
+  font-size: 0.9rem;
+  line-height: 1.35;
   min-height: 1.3em;
 }
 /* the same faces to click on the board, all of one size */
@@ -2294,6 +2304,10 @@ button.option:hover {
 }
 .faces button:hover {
   background: var(--raise);
+}
+.faces button .face,
+.faces button .chance-ring {
+  grid-area: 1 / 1 / 2 / 3;
 }
 .faces button b,
 .faces button .chance {
@@ -2448,11 +2462,19 @@ button.option:hover {
   .faces .rest {
     grid-column: span 3;
     grid-template-columns: 3.4rem 1fr auto;
+    gap: 0 0.5rem;
     align-items: center;
+  }
+  .faces .rest::before {
+    content: none;
   }
   .faces .rest .face,
   .faces .rest .chance-ring {
     grid-area: 1 / 1 / 3 / 2;
+    width: 86%;
+  }
+  .faces .rest .chance-ring {
+    width: 100%;
   }
   .faces .rest .quiet {
     grid-column: 2 / -1;
