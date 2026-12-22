@@ -72,6 +72,11 @@ export async function printPage(root, { index, book, series, who }) {
           null,
           `${who ? index.us : other.name} against ${who ? team.name : index.us}, ${series.games.length ? `${day(series.date)} ${series.date.slice(0, 4)}` : "next meeting"}. From games before ${day(series.before)}.${index.madeUp ? " Made-up league." : ""}`,
         ),
+        el(
+          "p",
+          null,
+          `Chance to win a best of ${2 * series.odds.need - 1}: ${team.name} ${percent(who ? 1 - series.odds.series : series.odds.series)}.`,
+        ),
         cautions(team, series.before, index.rules.oldDays, book).map((text) => el("p", null, text)),
       ),
       el(

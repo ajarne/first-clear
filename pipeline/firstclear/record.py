@@ -12,7 +12,7 @@ import numpy as np
 import polars as pl
 from scipy.stats import binom
 
-from . import drafting, dropped, jungler, matchup, paste, tables
+from . import drafting, dropped, jungler, matchup, paste, strength, tables
 from .config import ENOUGH, KEPT, OLD, RECORD, SHEET_GAMES, STANDS_OUT, Season, Workspace, date
 from .engine import log_loss
 from .export import vocabulary
@@ -309,6 +309,7 @@ def build(ws: Workspace) -> dict:
         "fearless": drafting.fearless(ws),
         "start": {str(season.year): jungler.start_side(ws, season) for season in seasons},
         "map": jungler.score(sheets[ws.season.year]),
+        "strength": strength.record(ws),
         "dropped": dropped.ideas(ws),
         "paste": pasted(graded, ws)
         | {"now": {league: league_now(sheets[ws.season.year], league) for league in leagues[ws.season.year]}},

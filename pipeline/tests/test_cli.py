@@ -1,7 +1,6 @@
 """What somebody sees who has just cloned the repository: every command works or says what is missing."""
 
 import json
-import shutil
 import sys
 from dataclasses import replace
 
@@ -38,41 +37,22 @@ def test_the_claims_can_be_printed(fresh_clone, monkeypatch, capsys):
         assert f"{100 * record['rule_of_thumb'][year]['miss']['stands_out']['sheet']:.1f} points" in printed
 
 
-def test_the_public_site_never_holds_real_sheets(fresh_clone, monkeypatch, tmp_path):
+def test_a_clone_without_match_data_makes_a_site_with_the_practice_league(ws, fresh_clone, monkeypatch, tmp_path):
     monkeypatch.setattr(site, "REPO", tmp_path)
-    run(monkeypatch, "site")
-    index = json.loads((tmp_path / ".site" / "league" / "index.json").read_text())
-    assert index["madeUp"]
+    site.build(replace(ws, bundle=tmp_path / "nothing"))
+    assert json.loads((tmp_path / ".site" / "league" / "index.json").read_text())["madeUp"]
     assert not (tmp_path / ".site" / "data").exists()
-    assert not (tmp_path / ".site" / "sheets.fc").exists()
-    assert not (tmp_path / ".judge-link.txt").exists()
-    assert "data-hosted" in (tmp_path / ".site" / "index.html").read_text()
 
 
-def test_the_real_sheets_go_into_a_folder_of_their_own(ws, monkeypatch, tmp_path, capsys):
+def test_the_site_takes_the_real_sheets_unless_told_otherwise(ws, monkeypatch, tmp_path, capsys):
     monkeypatch.setattr(site, "REPO", tmp_path)
-    with pytest.raises(SystemExit, match="There are no sheets"):
-        site.build(replace(ws, bundle=tmp_path / "nothing"), for_the_judges=True)
-    site.build(replace(ws, bundle=config.WEB / "league"), for_the_judges=True)
-    assert not (tmp_path / ".site").exists()
-    assert "Disallow: /" in (tmp_path / ".site-for-judges" / "robots.txt").read_text()
-    printed = capsys.readouterr().out
-    assert "password" in printed
-    assert "#unlock=" not in printed
-    # This fixture is synthetic. Give the judge book a marker absent from the public league.
-
-    bundle = tmp_path / "fake"
-    shutil.copytree(config.WEB / "league", bundle)
-    marker = "A Team Of Testers"
-    index = json.loads((bundle / "index.json").read_text())
-    (bundle / "index.json").write_text(json.dumps({**index, "us": marker}))
-    site.build(replace(ws, bundle=bundle), for_the_judges=True)
-    target = tmp_path / ".site-for-judges"
-    assert (target / "sheets.fc").stat().st_size
+    ws = replace(ws, bundle=config.WEB / "league")  # stands in for the sheets of real matches
+    site.build(ws)
+    target = tmp_path / ".site"
+    assert (target / "data" / "index.json").read_bytes() == (config.WEB / "league" / "index.json").read_bytes()
+    assert "real matches" in capsys.readouterr().out
+    # what somebody loads is the app and those files, nothing that is only for working on it
+    assert {path.name for path in target.iterdir()} == {*site.APP, "data"}
+    assert not list(target.rglob("*.d.ts"))
+    site.build(ws, practice=True)
     assert not (target / "data").exists()
-    assert (tmp_path / ".judge-link.txt").is_file()
-    assert not (target / ".judge-link.txt").exists()
-    assert not (target / "seal.js").exists()
-    assert all(marker.encode() not in path.read_bytes() for path in target.rglob("*") if path.is_file())
-    assert json.loads((target / "league" / "index.json").read_text())["madeUp"]
-    assert "#unlock=" not in capsys.readouterr().out

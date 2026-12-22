@@ -25,6 +25,18 @@ test("opens with what to expect in the latest match and what to have ready", asy
   }
 });
 
+test("says who is likely to win, and how such odds held up", async ({ page }) => {
+  const ours = Math.round(latest.odds.series * 100);
+  await page.goto("/");
+  await expect(page.locator(".odds .ours")).toHaveText(`${index.us} ${ours}%`);
+  await expect(page.locator(".odds .theirs")).toHaveText(`${latest.against} ${100 - ours}%`);
+  const last = Object.keys(book.seasons).sort().at(-1) ?? "";
+  await expect(page.locator(".odds")).toContainText(`won ${Math.round(book.strength[last].all.won * 100)}%.`);
+  await page.getByRole("link", { name: "Record", exact: true }).first().click();
+  const matches = page.getByRole("region").or(page.locator(".every"));
+  await expect(matches.getByRole("row", { name: latest.against }).first()).toContainText(`${ours}%`);
+});
+
 test("shows on the plan which of the expected bans came", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Show what happened" }).click();

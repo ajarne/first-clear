@@ -1899,6 +1899,50 @@ input::placeholder {
   display: block;
   margin-top: 0.2em;
 }
+.odds {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.35rem 1rem;
+  align-items: center;
+  padding: 0.35rem 0 0.4rem;
+}
+.odds b {
+  font-weight: 600;
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+}
+.odds .theirs {
+  color: var(--them);
+}
+.odds p {
+  grid-column: 1 / -1;
+}
+.tug {
+  display: flex;
+  gap: 3px;
+  height: 0.7rem;
+}
+.tug i {
+  border-radius: 0.2rem;
+  background: var(--us);
+}
+.tug i:last-child {
+  flex: 1;
+  background: var(--them);
+}
+.wins {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1rem 3rem;
+  margin-top: 2.5rem;
+}
+.wins p {
+  margin-top: 0.5rem;
+}
+.wins table {
+  align-self: start;
+}
+
 .plan {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -2119,6 +2163,9 @@ input::placeholder {
   }
   .five {
     grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  }
+  .wins {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 @media (max-width: 44rem) {

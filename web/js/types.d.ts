@@ -67,9 +67,21 @@ export interface SeriesEntry {
   stage?: string;
   /** how the sheet about the opponent did: lines in focus, and the others that stood out */
   landed?: { kept: Landed; aside: Landed };
+  /** chance that our team wins one game and the series, known before the first draft, and the wins a series takes */
+  odds: { game: number; series: number; need: number };
   lines: number;
   standsOut: number;
   kept: number;
+}
+
+/** How the favourites did: chance they were given, share that won, and the same in four steps from close to clear. */
+export interface OddsScore {
+  series: number;
+  loss: number;
+  coin: number;
+  said: number;
+  won: number;
+  steps: { said: number; won: number; n: number }[];
 }
 
 /** In every pair, index 0 is our team and 1 the opponent. */
@@ -278,6 +290,10 @@ export interface ScoreBook {
     }
   >;
   picks: Record<string, PickScore>;
+  strength: { chosen_on: number | null; step: number; carry: number } & Record<
+    string,
+    Record<string, OddsScore>
+  >;
   fearless: {
     drafts: number;
     first_three: Record<Role, { by_game: Record<string, { share: number; drafts: number }>; change: Mean }>;

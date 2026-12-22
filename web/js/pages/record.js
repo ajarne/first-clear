@@ -130,6 +130,7 @@ export function recordPage(root, { index, book, league }) {
       ),
     ),
     ruleOfThumb(book, year, before),
+    whoWins(book, year),
     calibration(season.calibration, year),
     kinds(book),
     leftOut(book, year),
@@ -137,6 +138,56 @@ export function recordPage(root, { index, book, league }) {
   );
   draw();
   return () => stops.splice(0).forEach((stop) => stop());
+}
+
+/**
+ * The odds of a series, checked like everything else.
+ * @param {ScoreBook} book
+ * @param {string} year
+ */
+function whoWins(book, year) {
+  const { all } = book.strength[year];
+  return el(
+    "section.wins",
+    null,
+    el(
+      "div",
+      null,
+      el("h2", null, "Who wins the series?"),
+      el(
+        "p",
+        null,
+        `Before the first draft of ${plural(all.series, "series", "series")} of ${year} First Clear gave the favourite ${percent(all.said)} on average, and ${percent(all.won)} of the favourites won. It knows nothing but earlier results: every team has a rating that moves after every game. How much it moves was chosen on ${book.strength.chosen_on}.`,
+      ),
+    ),
+    el(
+      "table",
+      null,
+      el(
+        "thead",
+        null,
+        el(
+          "tr",
+          null,
+          ["Favourites", "given", "won", "series"].map((h) => el("th", { scope: "col" }, h)),
+        ),
+      ),
+      el(
+        "tbody",
+        null,
+        all.steps.map((step, i) =>
+          el(
+            "tr",
+            null,
+            el("td", null, ["Even matches", "Slight", "Likely", "Clear"][i]),
+            el("td", null, percent(step.said)),
+            el("td", null, percent(step.won)),
+            el("td", null, String(step.n)),
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 /** Charts that listen to the size of the window. @type {(() => void)[]} */
@@ -502,7 +553,7 @@ function everySeries(index) {
     el(
       "p",
       null,
-      "The sheet about the opponent: what the lines claimed and what they delivered, in points. One match is a small sample and swings a lot.",
+      `The chance ${index.us} had on the day before, and the sheet about the opponent: what its lines claimed and what they delivered, in points. One match is a small sample and swings a lot.`,
     ),
     el(
       "div.scroll",
@@ -516,14 +567,14 @@ function everySeries(index) {
           el(
             "tr",
             null,
-            el("td", { colspan: 2 }),
+            el("td", { colspan: 3 }),
             el("th", { colspan: 3, scope: "colgroup" }, "Lines in focus"),
             el("th", { colspan: 3, scope: "colgroup" }, "Lines set aside"),
           ),
           el(
             "tr",
             null,
-            ["Match", "Result", "claimed", "delivered", "", "claimed", "delivered", ""].map((h) =>
+            ["Match", "Chance", "Result", "claimed", "delivered", "", "claimed", "delivered", ""].map((h) =>
               h ? el("th", { scope: "col" }, h) : el("td.wide-only"),
             ),
           ),
@@ -536,6 +587,7 @@ function everySeries(index) {
             null,
             el("th", { scope: "row" }, `All ${played.length} matches`),
             el("td"),
+            el("td", null, `won ${played.filter((s) => s.score[0] > s.score[1]).length}`),
             cells(total("kept")),
             cells(total("aside")),
           ),
@@ -548,6 +600,7 @@ function everySeries(index) {
                 { scope: "row" },
                 el("a", { href: `#/sheet/${s.id}` }, `${s.against}, ${day(s.date)}`),
               ),
+              el("td", null, percent(s.odds.series)),
               el("td", null, `${s.score[0] > s.score[1] ? "won" : "lost"} ${s.score[0]}\u2013${s.score[1]}`),
               cells(s.landed.kept),
               cells(s.landed.aside),

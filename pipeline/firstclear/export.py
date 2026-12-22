@@ -17,7 +17,7 @@ from dataclasses import dataclass, replace
 import numpy as np
 import polars as pl
 
-from . import jungler, rift, tables
+from . import jungler, rift, strength, tables
 from .config import ENOUGH, ENOUGH_PICKS, KEPT, OLD, ROLES, SHEET_GAMES, STANDS_OUT, Workspace, date
 from .habits import HABITS
 from .history import CHAMPION_LINES
@@ -246,6 +246,8 @@ def build(ws: Workspace) -> None:
     for old in (*ws.bundle.glob("*.json"), *ws.bundle.glob("chances-*.bin")):
         old.unlink()
     bundle = Bundle.of(ws)
+    forecasts, ratings = strength.replay(tables.games(ws), strength.settings_for(ws))
+    odds = {forecast.series: forecast for forecast in forecasts}
     listed, players = [], {}
     for match in (*reversed(played), *next_meetings(ws, played)):
         opponent = bundle.sheets.names[match.other.team]
@@ -259,6 +261,14 @@ def build(ws: Workspace) -> None:
             won = int((info["winner"] == match.lineup.team).sum())
             entry |= {"score": [won, len(match.games) - won], "event": info["event"][0], "stage": info["stage"][0]}
             entry["landed"] = landed(content["sheets"][1])
+            game, need = odds[match.series].game, odds[match.series].need
+            if odds[match.series].teams[0] != match.lineup.team:
+                game = 1 - game
+        else:  # as long as our last one
+            game = strength.of_game(*(ratings.get(m.team, 0.0) for m in (match.lineup, match.other)))
+            need = odds[played[-1].series].need
+        chance = strength.of_series(game, need)
+        entry["odds"] = {"game": _round(game), "series": _round(chance), "need": need}
         theirs = content["sheets"][1]
         entry |= {"lines": len(theirs)} | {flag: sum(flag in line for line in theirs) for flag in ("standsOut", "kept")}
         _write(ws.bundle / f"{key}.json", entry | content)

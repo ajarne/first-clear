@@ -12,9 +12,6 @@ web/data/
 # Working folder of the made-up league, and the folder for a web host
 .league/
 .site/
-.site-for-judges/
-.judge-link.txt
-*.fc
 
 # Python
 __pycache__/
@@ -24,7 +21,7 @@ __pycache__/
 .ruff_cache/
 
 # Node
-node_modules/
+node_modules
 web/test-results/
 web/playwright-report/
 

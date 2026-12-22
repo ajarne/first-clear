@@ -91,16 +91,14 @@ def main() -> None:
     parser.add_argument("--workers", type=int, default=1, help="processes for extract")
     parser.add_argument("--limit", type=int, default=0, help="extract only the first series (smoke test)")
     parser.add_argument("--keep", action="store_true", help="make the result of trial the version to beat")
-    parser.add_argument(
-        "--for-the-judges", action="store_true", help="site: the real sheets, not for the public (see DATA.md)"
-    )
+    parser.add_argument("--practice", action="store_true", help="site: leave the real matches out")
     args = parser.parse_args()
     extra = {
         "league": play_league,
         "trial": lambda ws: trial.run(ws, args.keep),
         "picture": picture.build,
         "check": check,
-        "site": lambda ws: site.build(ws, args.for_the_judges),
+        "site": lambda ws: site.build(ws, args.practice),
     }
     ws = config.real()
     ready(args.step, ws)

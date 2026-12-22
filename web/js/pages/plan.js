@@ -115,6 +115,7 @@ export async function planPage(root, context) {
         el("a.button", { href: `#/print/${series.id}${who ? "" : "?team=us"}` }, "One page to print"),
       ),
     ),
+    odds(context),
     el(
       "div.plan",
       null,
@@ -137,6 +138,40 @@ export async function planPage(root, context) {
       `From ${plural(gamesOf(series, who), "game")} ${team.name} played before ${day(series.before)}. Chances are for the next game. How they held up: `,
       el("a", { href: "#/record" }, "Record"),
       ".",
+    ),
+  );
+}
+
+/**
+ * Who wins? One bar for the whole series, and how such numbers held up.
+ * @param {Context} context
+ */
+function odds({ index, book, series }) {
+  const { series: chance, need } = series.odds;
+  const favourite = chance >= 0.5 ? index.us : series.against;
+  const year = Object.keys(book.seasons).sort().at(-1) ?? "";
+  const record = book.strength[year]?.all;
+  return el(
+    "div.odds",
+    null,
+    el("b.ours", null, `${index.us} ${percent(chance)}`),
+    el(
+      "div.tug",
+      {
+        role: "img",
+        "aria-label": `${index.us} ${percent(chance)}, ${series.against} ${percent(1 - chance)}`,
+      },
+      el("i", { style: { width: `${chance * 100}%` } }),
+      el("i"),
+    ),
+    el("b.theirs", null, `${series.against} ${percent(1 - chance)}`),
+    el(
+      "p.small.quiet",
+      null,
+      `${favourite} win ${Math.round(Math.max(chance, 1 - chance) * 100)} of 100 series like this, best of ${2 * need - 1}.`,
+      record
+        ? ` In ${plural(record.series, "series", "series")} of ${year} the favourite was given ${percent(record.said)} and won ${percent(record.won)}.`
+        : "",
     ),
   );
 }

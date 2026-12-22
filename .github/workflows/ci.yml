@@ -10,7 +10,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: No match data in the repository
         run: |
-          if git ls-files | grep -E '\.(zst|jsonl|parquet|npy|npz|fc)$|^web/data|judge-link\.txt$'; then
+          if git ls-files | grep -E '\.(zst|jsonl|parquet|npy|npz)$|^web/data'; then
             echo "The data licence forbids these files, see DATA.md"; exit 1
           fi
 
