@@ -127,7 +127,7 @@ export async function mapPage(root, context) {
     lead.textContent =
       start === "unseen"
         ? `Nobody saw the first camp. ${name} starts topside in ${percent(usual)} of such games, and that is all there is to go by.`
-        : `The first camp was seen ${start === "top" ? "topside" : "botside"}. From then on a jungler swings between the two halves like a pendulum.`;
+        : `The first camp was seen ${start === "top" ? "topside" : "botside"}. From then on every jungler swings between the two halves like a pendulum, so prepare for the clock and not for the name.`;
     fill(
       calls,
       el("h2", null, "Windows to remember"),

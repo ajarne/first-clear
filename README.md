@@ -22,6 +22,8 @@ jungler is, and what on the usual scouting sheet is only luck. Every number was 
 3. **[Sheet](https://ajarne.github.io/first-clear/#/sheet)** is the usual scouting sheet with a focus ring. Turn it from *last 20
    games* to *next game* and watch luck go out of focus.
 4. **[Map](https://ajarne.github.io/first-clear/#/map)** says when the enemy jungler is on which half, once the first camp was seen.
+   Prepare for the clock, not for the name: what stood out about a jungler on a normal sheet in 2026 was
+   21<!--=seasons.2026.areas.Jungle.sheet.claimed:pt--> points away from the league, and 5<!--=seasons.2026.areas.Jungle.sheet.delivered:pt--> in the next match.
 5. **[Your sheet](https://ajarne.github.io/first-clear/#/yours)** checks lines you paste from your own spreadsheet. They stay in
    the browser.
 

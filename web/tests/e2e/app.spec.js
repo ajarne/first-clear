@@ -57,6 +57,10 @@ test("a plan without pictures still says everything", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator(".faces li").first()).toContainText(likelyBans[0].champion);
   await expect(page.locator(".faces img")).toHaveCount(0);
+  await expect(page.locator(".jungler")).toContainText(
+    /% of the time the first camp is (top|bot)side, in the league \d+%\./,
+  );
+  await expect(page.locator(".jungler")).toContainText("Prepare for the clock, not for the name.");
   await expect(page.locator(".faces .face").first()).toHaveAttribute(
     "data-initials",
     likelyBans[0].champion.replace(/[^A-Za-z ]/g, "").slice(0, 2),

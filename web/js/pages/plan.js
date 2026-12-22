@@ -211,10 +211,12 @@ const gamesOf = (series, who) =>
  * @param {Context} context
  * @param {ReturnType<typeof readTables>} tables
  */
-function jungler({ index, series, who }, tables) {
+function jungler({ index, book, series, who }, tables) {
   const name = series.teams[who].lineup.jng;
   const habit = series.sheets[who].find((l) => l.id === "j_start_top");
   const usual = habit?.expect ?? habit?.league ?? 0.5;
+  const others = habit?.league ?? null;
+  const odd = book.seasons[index.season]?.areas.Jungle?.sheet; // what stood out about junglers, and what came of it
   const start = { red: true, startTop: usual >= 0.5 ? 1 : 0 };
   const found = windows(tables, start, SURE).filter((w) => w.from > index.map.clock[0]);
   const [now, then] = found;
@@ -235,7 +237,8 @@ function jungler({ index, series, who }, tables) {
     el(
       "p",
       null,
-      `${percent(Math.max(usual, 1 - usual))} of the time the first camp is ${half(usual >= 0.5)}.`,
+      `${percent(Math.max(usual, 1 - usual))} of the time the first camp is ${half(usual >= 0.5)}`,
+      others === null ? "." : `, in the league ${percent(usual >= 0.5 ? others : 1 - others)}.`,
       now ? ` Then look for ${name} ${half(now.top)} from ${clock(now.from)} to ${clock(now.to)}` : "",
       then ? ` and ${half(then.top)} from ${clock(then.from)} to ${clock(then.to)}.` : now ? "." : "",
       now && who ? el("span.ours", null, ` So push ${now.top ? "bot" : "top"} at ${clock(now.from)}.`) : null,
@@ -260,6 +263,14 @@ function jungler({ index, series, who }, tables) {
       el("span.up", null, "topside"),
       el("span.down", null, "botside"),
       [120, 240, 360, 480].map((t) => el("span.tick", { style: { left: `${x(t)}%` } }, clock(t))),
+    ),
+    el(
+      "p.small.quiet",
+      null,
+      "Prepare for the clock, not for the name. Every jungler swings like this.",
+      odd
+        ? ` What stood out about one on a normal sheet was ${points(odd.claimed)} points away from the league this season, and ${points(odd.delivered)} in the next match.`
+        : null,
     ),
     el("a.link", { href: `#/map/${series.id}${who ? "" : "?team=us"}` }, "See it on the map"),
   );
