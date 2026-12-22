@@ -120,15 +120,43 @@ test("what is gone follows from the games before", () => {
   assert.equal(follows(series, draft, 2).length, 20);
 });
 
+test("what was entered by hand stays gone in all later games", () => {
+  const draft = fresh(series);
+  const byHand = champions.slice(0, 10);
+  draft.games[1].gone = byHand;
+  // nothing is drafted: the real second game comes on top
+  const second = reallyGone(series, 2).slice(10);
+  assert.deepEqual(new Set(follows(series, draft, 2)), new Set([...byHand, ...second]));
+  assert.deepEqual(
+    follows(series, draft, 1),
+    reallyGone(series, 1),
+    "but not before the game they were entered for",
+  );
+  draft.games[1].done = anyGame(dice(), byHand, TURNS).done;
+  draft.games[1].first = anyGame(dice(), byHand, TURNS).first;
+  assert.deepEqual(follows(series, draft, 2), [...byHand, ...pickedIn(draft.games[1])]);
+  assert.deepEqual(follows(series, draft, 4), follows(series, draft, 2));
+  // and a later pick of one of them is pointed out
+  draft.games[2] = anyGame(dice(9), follows(series, draft, 2), TURNS);
+  assert.deepEqual(clashes(series, draft, 2), []);
+  const pick = draft.games[2].done.find((d) => d.role);
+  assert.ok(pick);
+  pick.champion = byHand[3];
+  assert.deepEqual(clashes(series, draft, 2), [byHand[3]]);
+});
+
 test("a champion that is used twice after a change is found", () => {
   const draft = fresh(series);
   draft.games[0] = anyGame(dice(4), [], TURNS);
   draft.games[1] = anyGame(dice(5), pickedIn(draft.games[0]), TURNS);
-  assert.deepEqual(clashes(draft, 1), []);
+  assert.deepEqual(clashes(series, draft, 1), []);
   const picks = draft.games[0].done.filter((d) => d.role);
   picks[0].champion = pickedIn(draft.games[1])[3];
-  assert.deepEqual(clashes(draft, 1), [picks[0].champion]);
-  assert.deepEqual(clashes(draft, 0), []);
+  assert.deepEqual(clashes(series, draft, 1), [picks[0].champion]);
+  assert.deepEqual(clashes(series, draft, 0), []);
+  // whoever says by hand that it is open again wants it so
+  draft.games[1].gone = pickedIn(draft.games[0]).filter((c) => c !== picks[0].champion);
+  assert.deepEqual(clashes(series, draft, 1), []);
 });
 
 test("the ten picks stand in the order of the roles", () => {

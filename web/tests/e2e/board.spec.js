@@ -125,6 +125,13 @@ test("a draft travels as a link and writes over nothing", async ({ page, browser
   await other.getByRole("button", { name: "Game 1", exact: true }).click();
   await expect(other.locator(".side.blue .banned .face")).toHaveCount(1);
 
+  // it is gone with one click, and their own draft is still there
+  await other.getByRole("group", { name: "Version" }).getByRole("button", { name: "from the link" }).click();
+  await expect(onCard(other, 1)).toHaveCount(10);
+  await other.getByRole("button", { name: "Clear" }).click();
+  await expect(other.getByRole("button", { name: "from the link" })).toHaveCount(0);
+  await expect(other.locator(".side.blue .banned .face")).toHaveCount(1);
+
   await other.goto(link.slice(0, -5));
   await expect(other.getByText(/^This link does not hold a draft/)).toBeVisible();
   await other.context().close();

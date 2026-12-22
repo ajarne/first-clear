@@ -45,7 +45,7 @@ export function draftPage(root, context) {
   const save = () => remember(key, drafts, "browser");
   const own = () => /** @type {model.SeriesDraft} */ (drafts[drafts.now]);
   const here = () => own().games[game - 1];
-  const gone = () => here().gone ?? model.follows(series, own(), game - 1);
+  const gone = () => model.goneIn(series, own(), game - 1);
   const start = () => ({ number: game, first: here().first, gone: gone() });
   const broken = openLink();
 
@@ -175,7 +175,7 @@ export function draftPage(root, context) {
     const mine = own()
       .games.slice(0, game - 1)
       .some((g) => g.done.length);
-    const twice = own().games.map((_, i) => model.clashes(own(), i));
+    const twice = own().games.map((_, i) => model.clashes(series, own(), i));
     fill(
       row,
       gamebar(
@@ -324,7 +324,12 @@ export function draftPage(root, context) {
               {
                 type: "button",
                 onclick: () => {
-                  drafts[drafts.now] = { ...model.fresh(series), on: own().on, mode: own().mode };
+                  const { on, mode } = own();
+                  if (drafts.now === "linked") {
+                    delete drafts.linked;
+                    drafts.now = "A";
+                    own().on = on;
+                  } else drafts[drafts.now] = { ...model.fresh(series), on, mode };
                   save();
                   draw();
                 },

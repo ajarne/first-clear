@@ -59,24 +59,42 @@ const playedIn = (game) => game?.draft.flatMap((a) => (a[1] === "pick" ? [a[3]] 
 export const reallyGone = (series, game) => series.games.slice(0, game).flatMap(playedIn);
 
 /**
- * What the games before leave open is everything but this. Whoever drafts an earlier game goes on in their own series.
+ * What is gone before a game because of the games before it. Whoever drafts an earlier game goes on in their own series,
+ * and what somebody has entered by hand before one game is gone in all later ones, too.
  * @param {SeriesFile} series
  * @param {SeriesDraft} draft
  * @param {number} game 0 for the first
  */
 export function follows(series, draft, game) {
-  const own = draft.games.slice(0, game).filter((g) => g.done.length);
-  return own.length ? [...new Set(own.flatMap(pickedIn))] : reallyGone(series, game);
+  const before = draft.games.slice(0, game);
+  const drafted = before.some((g) => g.done.length);
+  const from = Math.max(
+    0,
+    before.findLastIndex((g) => g.gone),
+  );
+  const picks = before
+    .slice(from)
+    .flatMap((g, i) => (g.done.length ? pickedIn(g) : drafted ? [] : playedIn(series.games[from + i])));
+  return [...new Set([...(before[from]?.gone ?? []), ...picks])];
 }
 
 /**
- * Champions of a game that an earlier one has used up, after somebody went back and changed it.
+ * What nobody can pick in a game any more: what was entered by hand for it, otherwise what follows from the games before.
+ * @param {SeriesFile} series
  * @param {SeriesDraft} draft
  * @param {number} game 0 for the first
  */
-export function clashes(draft, game) {
-  const before = new Set(draft.games.slice(0, game).flatMap(pickedIn));
-  return pickedIn(draft.games[game]).filter((c) => before.has(c));
+export const goneIn = (series, draft, game) => draft.games[game].gone ?? follows(series, draft, game);
+
+/**
+ * Champions of a game that were gone before it, after somebody went back and changed an earlier one.
+ * @param {SeriesFile} series
+ * @param {SeriesDraft} draft
+ * @param {number} game 0 for the first
+ */
+export function clashes(series, draft, game) {
+  const gone = new Set(goneIn(series, draft, game));
+  return pickedIn(draft.games[game]).filter((c) => gone.has(c));
 }
 
 /**
