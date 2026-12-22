@@ -92,7 +92,7 @@ without a source comes from. The
 [contract tests](pipeline/tests/test_contract.py) make the browser and Python agree on shared calculations.
 These checks run on the public repository without exposing licensed matches.
 
-## A draft partner, and five mistakes the tests found
+## A draft partner, and six mistakes the tests found
 
 The [draft board](web/js/ui/board.js) came last. An agent was asked for one thing a coach needs during a draft and no list gives: *can this pick wait?*
 It wrote [the forecast in Python](pipeline/firstclear/moves.py), tried six versions of it, fitted the weights on 2025 and scored them on 2026
