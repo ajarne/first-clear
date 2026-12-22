@@ -57,6 +57,9 @@ function address() {
 const link = (page, id, params = new URLSearchParams()) =>
   `#/${page}${id ? `/${id}` : ""}${params?.size ? `?${params}` : ""}`;
 
+/** What a button is called. @param {Element | null} e */
+const nameOf = (e) => e?.getAttribute("aria-label") ?? e?.textContent;
+
 /** @type {(() => void) | null} */
 let cleanUp = null;
 let latest = 0;
@@ -77,7 +80,7 @@ async function route() {
     if (turn !== latest) return; // somebody clicked on in the meantime
     // "Game 2" on the same page: stay where we are, and keep the button in the hand of whoever uses the keyboard
     const same = page === lastPage && wanted === lastMatch;
-    const held = same && view.contains(document.activeElement) ? document.activeElement?.textContent : null;
+    const held = same && view.contains(document.activeElement) ? nameOf(document.activeElement) : null;
     [lastPage, lastMatch] = [page, wanted];
     header(index, page, wanted);
     cleanUp?.();
@@ -106,9 +109,7 @@ async function route() {
     if (turn === latest) cleanUp = done ?? null;
     else done?.();
     if (held)
-      [...view.querySelectorAll("button")]
-        .find((b) => b.textContent === held)
-        ?.focus({ preventScroll: true });
+      [...view.querySelectorAll("button")].find((b) => nameOf(b) === held)?.focus({ preventScroll: true });
   } catch (error) {
     if (turn === latest) failed(error);
   } finally {

@@ -893,9 +893,75 @@ input::placeholder {
 .chances tbody tr {
   background: linear-gradient(90deg, var(--who-soft) calc(var(--chance) * 100%), var(--raise) 0) no-repeat;
 }
-.page-draft > .segmented {
-  max-width: 100%;
-  flex-wrap: wrap;
+/* the games of the series side by side */
+.gamebar {
+  display: grid;
+  grid-template-columns: auto repeat(var(--games), minmax(0, 1fr));
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.9rem;
+}
+.gamebar > span {
+  margin-right: 0.2rem;
+  color: var(--ink-2);
+}
+.gamebar button {
+  display: grid;
+  grid-template-columns: auto repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+  align-items: center;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+  color: var(--ink-2);
+}
+.gamebar button:hover {
+  background: var(--raise);
+}
+.gamebar button[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--raise);
+  color: var(--ink);
+}
+.gamebar b {
+  font-weight: 600;
+}
+.clash {
+  margin: -0.3rem 0 0.9rem;
+}
+.five-of {
+  --team: var(--us);
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.12rem;
+  padding-bottom: 0.2rem;
+  border-bottom: 0.12rem solid var(--team);
+}
+.five-of.red {
+  --team: var(--them);
+}
+.pick {
+  display: grid;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 0.2rem;
+  background: var(--line);
+}
+.pick .face {
+  width: 100%;
+  height: 100%;
+  border-radius: 0.2rem;
+  font-size: 0.62rem;
+}
+.five-of:not(:has(.face)) {
+  border-color: var(--line);
+}
+.five-of:not(:has(.face)) .pick {
+  opacity: 0.45;
+}
+.pick.twice {
+  outline: 2px solid var(--ink);
+  outline-offset: -1px;
 }
 /* the board: what is locked in is sharp, a guess is out of focus */
 .settings {
@@ -1138,6 +1204,28 @@ button.option:hover {
   font-weight: 600;
 }
 
+.keep {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.keep .link {
+  margin-left: 0.3rem;
+}
+.pools + .pools {
+  margin-top: 1.75rem;
+}
+.pools .pool-meter {
+  margin-top: 0.3rem;
+}
+.pools.red .pool-meter i {
+  background: var(--them);
+}
+.pools.blue .pool-meter i {
+  background: var(--us);
+}
+
 .leaves {
   margin-top: 1.75rem;
   padding-top: 0.6rem;
@@ -1312,7 +1400,8 @@ button.option:hover {
 :root[data-team="us"] .backup b {
   color: var(--them);
 }
-.drill-paper {
+.drill-paper,
+.series-paper {
   display: none;
 }
 .pool {
@@ -2018,7 +2107,24 @@ button.option:hover {
     padding: 0 0 0.6rem;
   }
 }
+@media (max-width: 52rem) {
+  .pick {
+    display: none;
+  }
+}
 @media (max-width: 40rem) {
+  .gamebar {
+    gap: 0.35rem;
+  }
+  .gamebar button {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.2rem;
+    padding: 0.3rem 0.5rem 0.4rem;
+  }
+  .gamebar b {
+    grid-column: 1 / -1;
+    text-align: center;
+  }
   .match span,
   .way i {
     display: none;
@@ -2084,7 +2190,8 @@ button.option:hover {
 
 @media print {
   .page-draft > :not(.leaves),
-  .leaves > :not(.drill-paper) {
+  .leaves > :not(.drill-paper),
+  .page-draft.series > .leaves {
     display: none;
   }
   .leaves {
@@ -2092,15 +2199,39 @@ button.option:hover {
     padding: 0;
     border: 0;
   }
-  .drill-paper {
+  .drill-paper,
+  .page-draft.series > .series-paper {
     display: block;
   }
   .drill-paper table {
     margin: 1.4rem 0;
   }
-  .drill-paper :is(th, td) {
+  .drill-paper :is(th, td),
+  .series-paper :is(th, td) {
     text-align: left;
+  }
+  .drill-paper :is(th, td) {
     padding-block: 0.5rem;
+  }
+  .series-paper table {
+    table-layout: fixed;
+  }
+  .series-paper th:first-child {
+    padding-left: 0;
+  }
+  .series-paper .games :is(th, td):last-child:nth-child(7) {
+    width: 31%;
+  }
+  .series-paper .games [colspan] {
+    padding-top: 0.75rem;
+    color: var(--ink);
+  }
+  .series-paper td {
+    vertical-align: top;
+    white-space: normal;
+  }
+  .series-paper .left td {
+    width: 50%;
   }
   .write-in {
     height: 2.2rem;
@@ -2533,6 +2664,9 @@ button.option:hover {
     flex-wrap: wrap;
   }
   .settings .segmented button {
+    padding-inline: 0.55rem;
+  }
+  .keep .button {
     padding-inline: 0.55rem;
   }
   .portrait .role {

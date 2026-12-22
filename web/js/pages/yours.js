@@ -450,7 +450,6 @@ export function yoursPage(root, { index, book, league, series }) {
     );
   }
 
-  let later = 0;
   /** @param {string} text */
   function take(text) {
     if (!text.trim()) return area.focus();
@@ -459,8 +458,7 @@ export function yoursPage(root, { index, book, league, series }) {
     ring.set(0);
     check();
     if (entry.hidden === false) return;
-    clearTimeout(later);
-    later = window.setTimeout(() => ring.go(1, 2200), 900);
+    ring.soon(1, 2200, 900);
   }
   /** Back to the text. It is selected, so that the next paste replaces it. */
   function again() {
@@ -491,7 +489,6 @@ export function yoursPage(root, { index, book, league, series }) {
   ring.set(1);
   check();
   return () => {
-    clearTimeout(later);
     document.removeEventListener("paste", onpaste);
     ring.stop();
     list?.stop();

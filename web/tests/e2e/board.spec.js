@@ -36,10 +36,133 @@ test("a whole game against the forecast, and the next one without its picks", as
     "aria-pressed",
     "true",
   );
-  await expect(page.getByRole("button", { name: /is open again$/ })).toHaveCount(10);
+  await expect(onCard(page, 1)).toHaveCount(10);
   for (let turn = 0; turn < 5; turn++) await move(page);
   for (const champion of await page.locator(".option b, .seats .taken b").allInnerTexts())
     expect(picked).not.toContain(champion);
+});
+
+/** Faces on the cards of the games. @param {Page} page @param {number} game */
+const onCard = (page, game) =>
+  page.getByRole("button", { name: `Game ${game}`, exact: true }).locator(".pick .face");
+
+test("after a game both teams see what they have left", async ({ page }) => {
+  await begin(page);
+  for (let turn = 0; turn < 10; turn++) await move(page);
+  await expect(onCard(page, 1)).toHaveCount(10);
+  await expect(onCard(page, 2)).toHaveCount(0);
+  const picked = await page.locator(".seats .taken b").allInnerTexts();
+  for (const [i, team] of [index.us, latest.against].entries()) {
+    const box = page.locator(".pools").nth(i);
+    await expect(box.getByRole("heading", { level: 2 })).toHaveText(`What ${team} have left for game 2`);
+    for (const champion of await box.locator(".option b").allInnerTexts())
+      expect(picked).not.toContain(champion);
+    const pools = series(latest.id).pools[i];
+    for (const [n, { name, games }] of pools.entries()) {
+      const all = Object.values(games).reduce((a, b) => a + b, 0);
+      const lost = picked.reduce((sum, c) => sum + (games[c] ?? 0), 0);
+      const column = box.locator(".roles > div").nth(n);
+      await expect(column.getByRole("heading")).toContainText(name);
+      await expect(column.locator(".pool-count")).toHaveText(`${all - lost} of ${all} games left`);
+    }
+  }
+});
+
+test("a series stays in the browser, in versions of its own", async ({ page }) => {
+  await begin(page);
+  for (let turn = 0; turn < 4; turn++) await move(page);
+  const picks = await onCard(page, 1).count();
+  expect(picks).toBeGreaterThan(0);
+  await page.reload();
+  await expect(onCard(page, 1)).toHaveCount(picks);
+
+  const version = page.getByRole("group", { name: "Version" });
+  await version.getByRole("button", { name: "B" }).click();
+  await expect(onCard(page, 1)).toHaveCount(0);
+  await expect(title(page)).toContainText("Your ban.");
+  await expect(page.getByRole("button", { name: "Copy link" })).toHaveCount(0);
+  await version.getByRole("button", { name: "A" }).click();
+  await expect(onCard(page, 1)).toHaveCount(picks);
+
+  await page.getByRole("button", { name: "Leave the draft" }).click();
+  await page.getByRole("button", { name: "Back to the draft" }).click();
+  await expect(onCard(page, 1)).toHaveCount(picks);
+  await page.getByRole("button", { name: "Clear" }).click();
+  await expect(onCard(page, 1)).toHaveCount(0);
+});
+
+test("a draft travels as a link and writes over nothing", async ({ page, browser }) => {
+  await page.addInitScript(() => {
+    const clipboard = {
+      writeText: async (/** @type {string} */ text) => Object.assign(window, { copied: text }),
+    };
+    Object.defineProperty(navigator, "clipboard", { value: clipboard });
+  });
+  await begin(page);
+  for (let turn = 0; turn < 10; turn++) await move(page);
+  await page.getByRole("button", { name: "Draft game 2" }).click();
+  for (let turn = 0; turn < 4; turn++) await move(page);
+  await page.getByRole("button", { name: "Copy link" }).click();
+  await expect(page.getByRole("button", { name: "Copied" })).toBeVisible();
+  const link = /** @type {string} */ (await page.evaluate("copied"));
+  const seats = await page.locator(".seats .taken b").allInnerTexts();
+
+  // the colleague has a draft of the same series already
+  const other = await (
+    await browser.newContext({ reducedMotion: "reduce", serviceWorkers: "block" })
+  ).newPage();
+  await other.route("**/data/**", (route) => route.fulfill({ status: 404, body: "" }));
+  await other.route("https://ddragon.leagueoflegends.com/**", (route) => route.abort());
+  await other.goto(new URL("/", page.url()).href);
+  await begin(other);
+  await move(other);
+  await other.goto(link);
+  await expect(other.locator(".seats .taken b")).toHaveText(seats);
+  await expect(onCard(other, 1)).toHaveCount(10);
+  expect(other.url()).not.toContain("draft=");
+  await other.getByRole("group", { name: "Version" }).getByRole("button", { name: "A" }).click();
+  await expect(other.locator(".side.blue .banned .face")).toHaveCount(0); // game two of their own draft
+  await other.getByRole("button", { name: "Game 1", exact: true }).click();
+  await expect(other.locator(".side.blue .banned .face")).toHaveCount(1);
+
+  await other.goto(link.slice(0, -5));
+  await expect(other.getByText(/^This link does not hold a draft/)).toBeVisible();
+  await other.context().close();
+});
+
+test("the whole series fits on one page", async ({ page }) => {
+  await page.addInitScript(() => (window.print = () => {}));
+  await begin(page);
+  for (const game of [1, 2, 3, 4, 5]) {
+    for (let turn = 0; turn < 10; turn++) await move(page);
+    await page.getByRole("button", { name: "Print the series" }).click();
+    await page.emulateMedia({ media: "print" });
+    const paper = page.getByRole("article");
+    await expect(paper).toHaveCount(1);
+    await expect(paper).toContainText(`Game ${game}, `);
+    if (game < 5) await expect(paper).toContainText(`Left for game ${game + 1}`);
+    for (const format of ["A4", "Letter"]) {
+      const pdf = await page.pdf({ format });
+      expect(pdf.toString("latin1").match(/\/Type\s*\/Page\b/g), `${game} games, ${format}`).toHaveLength(1);
+    }
+    await page.emulateMedia({ media: "screen" });
+    await page.evaluate(() => dispatchEvent(new Event("afterprint")));
+    if (game < 5) await page.getByRole("button", { name: `Draft game ${game + 1}` }).click();
+  }
+});
+
+test("points out a champion that a changed game has used up", async ({ page }) => {
+  await begin(page);
+  for (let turn = 0; turn < 10; turn++) await move(page);
+  await page.getByRole("button", { name: "Draft game 2" }).click();
+  for (let turn = 0; turn < 10; turn++) await move(page);
+  const later = await page.locator(".side.blue .taken b").last().innerText();
+  await page.getByRole("button", { name: "Game 1", exact: true }).click();
+  await page.getByRole("button", { name: "Undo" }).click();
+  await page.getByLabel("Another champion to pick").fill(later);
+  await page.getByRole("button", { name: "Pick", exact: true }).click();
+  await expect(page.getByText(`Game 2 has ${later}, and an earlier game has used it up.`)).toBeVisible();
+  await expect(page.locator(".pick.twice")).toHaveCount(1);
 });
 
 test("says what cannot wait, and nothing on the last pick", async ({ page }) => {

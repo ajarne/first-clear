@@ -215,11 +215,10 @@ export function sheetPage(root, context) {
   const seen = !!recall("turned");
   remember("turned", true);
   ring.set(seen ? 1 : 0);
-  const later = seen ? 0 : window.setTimeout(() => ring.go(1, 2600), 1100);
+  if (!seen) ring.soon(1, 2600, 1100);
   const repaint = () => ring.draw();
   addEventListener("themechange", repaint);
   return () => {
-    clearTimeout(later);
     removeEventListener("themechange", repaint);
     ring.stop();
     list.stop();

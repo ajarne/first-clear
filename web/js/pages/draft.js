@@ -6,15 +6,17 @@ import { championFinder, plain } from "../model/champions.js";
 import { NAMES, openingBans, recorded } from "../model/board.js";
 import { TURNS, turnOf } from "../model/moves.js";
 import { likelyPicks } from "../model/picks.js";
+import * as model from "../model/series.js";
 import { draftBoard } from "../ui/board.js";
+import { gamebar } from "../ui/gamebar.js";
 import { rehearsal } from "../ui/rehearsal.js";
 import { apart, label, rule, scale, sized } from "../ui/chart.js";
-import { segmented, teamSwitch } from "../ui/controls.js";
+import { action, copy, segmented, teamSwitch } from "../ui/controls.js";
 import { face } from "../ui/face.js";
+import { seriesPaper } from "../ui/paper.js";
 
 /** @import { Context } from "../main.js" */
-/** @import { Done } from "../model/board.js" */
-/** @import { Mode } from "../ui/board.js" */
+/** @import { Mode, Version } from "../model/series.js" */
 /** @import { Role, ScoreBook } from "../types" */
 
 const ROLES = /** @type {const} */ ({ top: "top", jng: "jungle", mid: "mid", bot: "bot", sup: "support" });
@@ -28,28 +30,28 @@ export function draftPage(root, context) {
   const { index, book, league, series, who, params, set } = context;
   const you = /** @type {0 | 1} */ (1 - who);
   const team = series.teams[who].name;
-  const length = 2 * series.odds.need - 1;
+  const names = /** @type {[string, string]} */ (series.teams.map((t) => t.name));
+  const length = model.lengthOf(series);
   const game = Math.min(Math.max(Math.floor(Number(params.get("game")) || 1), 1), length);
   const played = series.games[game - 1];
   const find = championFinder(index.champions);
-  const key = `${series.id} game ${game}`;
   const year = Object.keys(book.seasons).sort().at(-1) ?? "";
-  const before = series.games
-    .slice(0, game - 1)
-    .flatMap((g) => g.draft.filter((a) => a[1] === "pick").map((a) => a[3]));
-  /** @type {string[]} */
-  let gone = recall(`gone ${key}`) ?? before;
+  const real = model.reallyGone(series, game - 1);
   let shown = false;
-  /** Your own draft against the forecast. @type {{ first: 0 | 1, mode: Mode, done: Done[], on: boolean }} */
-  const own = recall(`draft ${key} ${who}`) ?? {
-    first: played?.firstPick ?? 0,
-    mode: "likeliest",
-    done: [],
-    on: false,
-  };
+
+  // --- your own drafts of this series, kept in this browser ---
+  const key = `series ${series.id} ${who}`;
+  const drafts = model.versions(series, recall(key, "browser"));
+  const save = () => remember(key, drafts, "browser");
+  const own = () => /** @type {model.SeriesDraft} */ (drafts[drafts.now]);
+  const here = () => own().games[game - 1];
+  const gone = () => here().gone ?? model.follows(series, own(), game - 1);
+  const start = () => ({ number: game, first: here().first, gone: gone() });
+  const broken = openLink();
 
   const title = el("h1");
   const lead = el("p.lead");
+  const row = el("div.games");
   const chips = el("div.chips");
   const bans = el("section.bans");
   const picks = el("section.picks");
@@ -59,35 +61,62 @@ export function draftPage(root, context) {
   const verdict = el("p.verdict", { hidden: true });
   const leaves = el("section.leaves");
   const order = el("section.order");
+  const paper = el("article.series-paper.paper");
   const drill = rehearsal(leaves, context);
   const say = (/** @type {string} */ first, /** @type {string} */ then) => {
     title.textContent = first;
     lead.textContent = then;
   };
   const board = draftBoard(context, { say, over: drawControls });
-  const start = () => ({ number: game, first: own.first, gone });
-  const save = () => remember(`draft ${key} ${who}`, own);
+
+  /** Somebody has sent a draft. It gets a version of its own, so it never writes over one of yours. */
+  function openLink() {
+    const text = params.get("draft");
+    if (text === null) return false;
+    const found = model.unpack(text, index.champions, series);
+    if (found) {
+      drafts.linked = { ...found, on: true };
+      drafts.now = "linked";
+      save();
+    }
+    params.delete("draft");
+    history.replaceState(history.state, "", address());
+    return !found;
+  }
+
+  /** The address of this page, and of the draft on it. @param {string} [draft] */
+  function address(draft) {
+    const all = new URLSearchParams(params);
+    if (draft) all.set("draft", draft);
+    return `${location.pathname}#/draft/${series.id}${all.size ? `?${all}` : ""}`;
+  }
 
   function draw() {
-    overview.hidden = leaves.hidden = order.hidden = own.on;
-    board.panel.hidden = !own.on;
-    chips.hidden = own.on && !gone.length;
-    const real = shown && played ? recorded(played) : null;
-    if (own.on) board.draw(start(), own.done, own.mode, move);
-    else {
+    const { on, mode } = own();
+    const taken = gone();
+    root.classList.toggle("drafting", on);
+    overview.hidden = leaves.hidden = order.hidden = on;
+    board.panel.hidden = !on;
+    chips.hidden = on && !here().gone; // the games above show what is gone
+    const happened = shown && played ? recorded(played) : null;
+    if (on) {
+      verdict.hidden = true;
+      board.draw(start(), here().done, mode, move);
+    } else {
       say(
         game === 1 ? `What ${team} are likely to ban and pick` : `What ${team} have left in game ${game}`,
-        gone.length
-          ? `Fearless draft: the ${plural(gone.length, "champion")} picked before ${gone.length === 1 ? "is" : "are"} gone for both teams.`
+        taken.length
+          ? `Fearless draft: the ${plural(taken.length, "champion")} picked before ${taken.length === 1 ? "is" : "are"} gone for both teams.`
           : "Fearless draft: a champion that was picked is gone for the rest of the series. In the first game everything is open.",
       );
-      const graded = board.show(real ? { ...start(), first: played.firstPick } : start(), real);
+      const graded = board.show(happened ? { ...start(), first: played.firstPick } : start(), happened);
       const hits = graded?.filter((g) => g.hit).length ?? 0;
       verdict.textContent = graded
         ? `${hits} of ${team}\u2019s ${graded.length} moves were among the five names First Clear gives at that moment. Their chance stands below each pick.`
         : "";
       verdict.hidden = !graded;
     }
+    drawGames();
     drawControls();
     drawSettings();
     drawGone();
@@ -95,7 +124,7 @@ export function draftPage(root, context) {
     drawBans(likely);
     drawPicks();
     drill.draw(
-      gone,
+      taken,
       likely.map((b) => b.champion),
       game,
       shown ? actualBans() : null,
@@ -109,16 +138,21 @@ export function draftPage(root, context) {
    * @param {Role | ""} role
    */
   function move(champion, role) {
-    own.done.push({ champion, role });
+    here().done.push({ champion, role });
+    goOn();
+  }
+
+  function goOn() {
     save();
-    board.draw(start(), own.done, own.mode, move);
+    board.draw(start(), here().done, own().mode, move);
+    drawGames();
     drawControls();
+    drawSettings();
   }
 
   /** @param {boolean} on */
   function drafting(on) {
-    own.on = on;
-    own.done = [];
+    own().on = on;
     shown = false;
     save();
     draw();
@@ -128,48 +162,75 @@ export function draftPage(root, context) {
 
   /** Back to your own last turn. */
   function undo() {
-    const { mode, first, done } = own;
+    const { done, first } = here();
     do done.pop();
-    while (mode !== "me" && done.length && turnOf(done.length, first).team !== you);
+    while (own().mode !== "me" && done.length && turnOf(done.length, first).team !== you);
     // the other team opens the draft: they would only do the same again
-    save();
-    board.draw(start(), done, mode, move);
-    drawControls();
+    goOn();
+  }
+
+  /** All games side by side. What really happened is on it as far as it was known before this game. */
+  function drawGames() {
+    if (length === 1) return;
+    const mine = own()
+      .games.slice(0, game - 1)
+      .some((g) => g.done.length);
+    const twice = own().games.map((_, i) => model.clashes(own(), i));
+    fill(
+      row,
+      gamebar(
+        own().games.map((g, i) => {
+          if (g.done.length) {
+            return { picks: model.lineups(g.done, g.first), note: "", twice: twice[i] };
+          }
+          const past = !mine && (shown || i < game - 1) ? series.games[i] : undefined;
+          return past
+            ? { picks: model.playedLineups(past), note: `${names[past.won ? 0 : 1]} won`, twice: [] }
+            : { picks: model.lineups([], 0), note: "", twice: [] };
+        }),
+        names,
+        game - 1,
+        (i) => set({ game: i ? String(i + 1) : null }),
+      ),
+      twice.map((champions, i) =>
+        champions.length
+          ? el(
+              "p.clash",
+              { role: "status" },
+              `Game ${i + 1} has ${listed(champions)}, and an earlier game has used ${champions.length === 1 ? "it" : "them"} up. Draft it again.`,
+            )
+          : null,
+      ),
+    );
   }
 
   function drawControls() {
-    const over = own.done.length >= TURNS;
-    const next = game + 1;
+    const over = here().done.length >= TURNS;
     fill(
       controls,
       teamSwitch(context),
-      own.on
+      own().on
         ? [
-            over && next <= length
+            over && game < length
               ? el(
                   "button.button.main",
                   {
                     type: "button",
                     onclick: () => {
-                      const taken = own.done.flatMap((d) => (d.role ? [d.champion] : []));
-                      remember(`gone ${series.id} game ${next}`, [...new Set([...gone, ...taken])]);
-                      remember(`draft ${series.id} game ${next} ${who}`, {
-                        first: 1 - own.first,
-                        mode: own.mode,
-                        done: [],
-                        on: true,
-                      });
-                      set({ game: String(next) });
+                      const next = own().games[game];
+                      if (!next.done.length) next.first = /** @type {0 | 1} */ (1 - here().first);
+                      save();
+                      set({ game: String(game + 1) });
                     },
                   },
-                  `Draft game ${next}`,
+                  `Draft game ${game + 1}`,
                 )
               : null,
-            el("button.button", { type: "button", disabled: !own.done.length, onclick: undo }, "Undo"),
+            el("button.button", { type: "button", disabled: !here().done.length, onclick: undo }, "Undo"),
             el("button.button", { type: "button", onclick: () => drafting(false) }, "Leave the draft"),
           ]
         : [
-            played && gone.join() === before.join()
+            played && gone().join() === real.join()
               ? el(
                   "button.button",
                   {
@@ -190,66 +251,111 @@ export function draftPage(root, context) {
             el(
               "button.button.main",
               { type: "button", onclick: () => drafting(true) },
-              `Draft against ${team}`,
+              here().done.length ? "Back to the draft" : `Draft against ${team}`,
             ),
           ],
     );
   }
 
-  /** Who picks first, and how the other team decides. */
+  /** Who picks first, how the other team decides, and what to do with the draft. */
   function drawSettings() {
-    const adjust = (/** @type {Partial<typeof own>} */ changes) => {
-      Object.assign(own, changes);
-      save();
-      draw();
-    };
+    const some = model.begun(own());
+    const any = [...model.VERSIONS, /** @type {const} */ ("linked")].some((v) => model.begun(drafts[v]));
+    settings.hidden = !own().on && !any;
     fill(
       settings,
-      length > 1
-        ? segmented(
-            "Game",
-            Array.from(
-              { length },
-              (_, i) => /** @type {[string, string]} */ ([String(i + 1), `Game ${i + 1}`]),
-            ),
-            String(game),
-            (value) => set({ game: value === "1" ? null : value }),
-          )
-        : null,
-      own.on
+      own().on
         ? [
-            el(
-              "label.setting",
-              null,
+            setting(
               "First pick",
-              segmented(
-                "First pick",
-                [
-                  ["0", series.teams[0].name],
-                  ["1", series.teams[1].name],
-                ],
-                String(own.first),
-                (value) => adjust({ first: value === "1" ? 1 : 0, done: [] }),
-              ),
+              [
+                ["0", names[0]],
+                ["1", names[1]],
+              ],
+              String(here().first),
+              (value) => {
+                Object.assign(here(), { first: value === "1" ? 1 : 0, done: [] });
+                save();
+                draw();
+              },
             ),
-            el(
-              "label.setting",
-              null,
+            setting(
               `${team} do`,
-              segmented(
-                `How ${team} decide`,
-                /** @type {[Mode, string][]} */ ([
-                  ["likeliest", "the likeliest"],
-                  ["chance", "by chance"],
-                  ["me", "what I click"],
-                ]),
-                own.mode,
-                (mode) => adjust({ mode }),
-              ),
+              /** @type {[Mode, string][]} */ ([
+                ["likeliest", "the likeliest"],
+                ["chance", "by chance"],
+                ["me", "what I click"],
+              ]),
+              own().mode,
+              (mode) => {
+                own().mode = mode;
+                save();
+                draw();
+              },
             ),
           ]
         : null,
+      setting(
+        "Version",
+        /** @type {[Version, string][]} */ ([
+          ...model.VERSIONS.map((v) => [v, v]),
+          ...(drafts.linked ? [["linked", "from the link"]] : []),
+        ]),
+        drafts.now,
+        (version) => {
+          const { on } = own();
+          drafts.now = version;
+          own().on = on;
+          shown = false;
+          save();
+          draw();
+        },
+      ),
+      some
+        ? el(
+            "span.keep",
+            null,
+            action("Copy link", "Copied", () =>
+              copy(location.origin + address(model.pack(own(), index.champions))),
+            ),
+            el("button.button", { type: "button", onclick: printSeries }, "Print the series"),
+            el(
+              "button.link",
+              {
+                type: "button",
+                onclick: () => {
+                  drafts[drafts.now] = { ...model.fresh(series), on: own().on, mode: own().mode };
+                  save();
+                  draw();
+                },
+              },
+              "Clear",
+            ),
+          )
+        : null,
     );
+  }
+
+  /**
+   * @template {string} T
+   * @param {string} name
+   * @param {[T, string][]} options
+   * @param {T} value
+   * @param {(value: T) => void} pick
+   */
+  const setting = (name, options, value, pick) =>
+    el(
+      "span.setting",
+      null,
+      el("span", { "aria-hidden": "true" }, name),
+      segmented(name, options, value, pick),
+    );
+
+  function printSeries() {
+    seriesPaper(paper, context, own(), drafts.now);
+    root.classList.add("series");
+    addEventListener("afterprint", () => root.classList.remove("series"), { once: true });
+    print();
   }
 
   function drawGone() {
@@ -266,7 +372,7 @@ export function draftPage(root, context) {
         .flatMap((text) => (text.trim() ? [find(text)?.champion ?? ""] : []));
       input.setCustomValidity(found.includes("") || !found.length ? "Not a champion" : "");
       if (!input.reportValidity()) return;
-      change([...new Set([...gone, ...found])]);
+      change([...new Set([...gone(), ...found])]);
       chips.querySelector("input")?.focus();
     };
     input.addEventListener("input", () => {
@@ -276,13 +382,13 @@ export function draftPage(root, context) {
     fill(
       chips,
       el("span.name", null, game === 1 ? "Gone" : `Gone before game ${game}`),
-      gone.map((champion) =>
+      gone().map((champion) =>
         el(
           "button.chip",
           {
             type: "button",
             "aria-label": `${champion} is open again`,
-            onclick: () => change(gone.filter((c) => c !== champion)),
+            onclick: () => change(gone().filter((c) => c !== champion)),
           },
           champion,
         ),
@@ -298,21 +404,20 @@ export function draftPage(root, context) {
         input,
         el("button.button", { type: "submit" }, "Add"),
       ),
-      gone.join() !== before.join()
+      here().gone
         ? el(
             "button.link",
-            { type: "button", onclick: () => change(before) },
-            before.length ? "As it was" : "Start again",
+            { type: "button", onclick: () => change(null) },
+            game === 1 ? "Start again" : "As it was",
           )
         : null,
     );
   }
 
-  /** @param {string[]} next */
+  /** @param {string[] | null} next null to go back to what the games before leave open */
   function change(next) {
-    gone = next;
-    remember(`gone ${key}`, gone.join() === before.join() ? null : gone);
-    own.done = [];
+    const usual = model.follows(series, own(), game - 1);
+    Object.assign(here(), { gone: next?.join() === usual.join() ? null : next, done: [] });
     save();
     shown = false;
     draw();
@@ -324,19 +429,19 @@ export function draftPage(root, context) {
 
   const actualBans = () => did("ban", (a) => a[0] <= PHASE_ONE).map((a) => a[3]);
 
-  const likelyBans = () => openingBans(series, who, new Set(gone)).slice(0, NAMES);
+  const likelyBans = () => openingBans(series, who, new Set(gone())).slice(0, NAMES);
 
   /** @param {{ champion: string, chance: number }[]} likely */
   function drawBans(likely) {
-    const real = actualBans();
-    const caught = real.filter((c) => likely.some((l) => l.champion === c));
+    const actual = actualBans();
+    const caught = actual.filter((c) => likely.some((l) => l.champion === c));
     const score = book.bans[year].caught[league];
     fill(
       bans,
       el("h2", null, "Opening bans"),
       table(
         likely.map(({ champion, chance }) => [
-          mark(shown && real.includes(champion), champion, playedBy(champion)),
+          mark(shown && actual.includes(champion), champion, playedBy(champion)),
           chance,
         ]),
       ),
@@ -344,8 +449,8 @@ export function draftPage(root, context) {
         ? el(
             "p.result",
             null,
-            real.length
-              ? `They banned ${listed(real)}. ${caught.length} of ${real.length} ${caught.length === 1 ? "is" : "are"} among the five.`
+            actual.length
+              ? `They banned ${listed(actual)}. ${caught.length} of ${actual.length} ${caught.length === 1 ? "is" : "are"} among the five.`
               : "No ban is recorded.",
           )
         : el(
@@ -368,7 +473,7 @@ export function draftPage(root, context) {
   }
 
   function drawPicks() {
-    const left = new Set(gone);
+    const left = new Set(gone());
     const score = book.picks[league];
     let hits = 0;
     const columns = series.picks.players[who].map((player) => {
@@ -377,8 +482,8 @@ export function draftPage(root, context) {
         0,
         NAMES,
       );
-      const real = did("pick", (a) => a[4] === role)[0]?.[3];
-      const hit = likely.some(([c]) => c === real);
+      const actual = did("pick", (a) => a[4] === role)[0]?.[3];
+      const hit = likely.some(([c]) => c === actual);
       if (hit) hits++;
       const games = series.pools[who].find((p) => p.role === role)?.games ?? {};
       return el(
@@ -387,12 +492,12 @@ export function draftPage(root, context) {
         el("h3", null, player.name, el("span.quiet", null, ` ${ROLES[role]}`)),
         table(
           likely.map(([champion, chance]) => [
-            mark(shown && champion === real, champion, plural(games[champion] ?? 0, "game")),
+            mark(shown && champion === actual, champion, plural(games[champion] ?? 0, "game")),
             chance,
           ]),
         ),
-        shown && real && !hit
-          ? el("p.small", null, mark(true, real, `${plural(games[real] ?? 0, "game")} before`))
+        shown && actual && !hit
+          ? el("p.small", null, mark(true, actual, `${plural(games[actual] ?? 0, "game")} before`))
           : null,
       );
     });
@@ -419,6 +524,14 @@ export function draftPage(root, context) {
   fill(
     root,
     el("div.head", null, el("div.words", null, title, lead), controls),
+    broken
+      ? el(
+          "p.small",
+          { role: "status" },
+          "This link does not hold a draft that fits here. It may be cut off, or come from other data.",
+        )
+      : null,
+    row,
     settings,
     chips,
     el(
@@ -433,6 +546,7 @@ export function draftPage(root, context) {
     overview,
     leaves,
     order,
+    paper,
   );
   draw();
   if (index.champions.includes(params.get("ban") ?? "")) drill.jump();

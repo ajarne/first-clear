@@ -12,7 +12,7 @@ import { face, ring } from "./face.js";
 /** @import { MovesScore, Role } from "../types" */
 /** @import { Choice, Done, Start } from "../model/board.js" */
 /** @import { Option, Position } from "../model/moves.js" */
-/** @typedef {"likeliest" | "chance" | "me"} Mode how the other team decides */
+/** @import { Mode } from "../model/series.js" */
 /** @typedef {ReturnType<ReturnType<typeof advisor>["graded"]>} Graded */
 
 const ROLES = /** @type {const} */ ({ top: "top", jng: "jungle", mid: "mid", bot: "bot", sup: "support" });
@@ -370,47 +370,72 @@ export function draftBoard({ index, book, league, series, who }, page) {
   }
 
   /**
-   * All twenty turns are over: what is left of our pools?
+   * All twenty turns are over: what is left of the pools?
    * @param {Start} start
    * @param {Done[]} done
    */
   function finished(start, done) {
     const picks = done.flatMap((d, turn) => (turnOf(turn, start.first).act === "pick" ? [d.champion] : []));
-    const gone = new Set(start.gone);
+    const gone = new Set([...start.gone, ...picks]);
     const next = start.number + 1;
     const more = next <= 2 * series.odds.need - 1;
+    const left = [you, them].map((team) =>
+      series.pools[team].map((pool) => ({ pool, ...whatIsLeft(pool.games, gone, new Set(), 4) })),
+    );
+    const [ours, theirs] = left.map(shortest);
     page.say(
       `Game ${start.number} is drafted.${more ? ` Ten more champions are gone for game ${next}.` : ""}`,
       more
-        ? `Fearless: nobody can pick them again in this series. Below is what each player has left.`
+        ? `Fearless: nobody can pick them again in this series.${ours && theirs ? ` The player with the least left is ${ours}, on their side ${theirs}.` : ""}`
         : "That was the last game of the series.",
     );
     page.over();
     fill(
       panel,
-      el("h2", null, more ? `What ${name(you)} have left for game ${next}` : `What ${name(you)} played`),
-      el(
-        "div.roles",
-        null,
-        series.pools[you].map(({ name: who_, role, games }) => {
-          const left = whatIsLeft(games, gone, new Set(picks), 4);
-          return el(
-            "div",
+      [you, them].map((team, i) =>
+        el(
+          `section.pools.${team ? "red" : "blue"}`,
+          null,
+          el(
+            "h2",
             null,
-            el("h3", null, who_, el("span.quiet", null, ` ${ROLES[role]}`)),
-            el("p.small.quiet", null, `${left.total - left.lost} of ${plural(left.total, "game")} left`),
-            left.rows
-              .filter((row) => !row.banned)
-              .map((row) =>
+            more ? `What ${name(team)} have left for game ${next}` : `What ${name(team)} did not need`,
+          ),
+          el(
+            "div.roles",
+            null,
+            left[i].map(({ pool, rows, total, lost }) =>
+              el(
+                "div",
+                null,
+                el("h3", null, pool.name, el("span.quiet", null, ` ${ROLES[pool.role]}`)),
                 el(
-                  "div.option.still",
+                  "div.pool-meter",
+                  { "aria-hidden": "true" },
+                  el("i", { style: { width: total ? `${100 * (1 - lost / total)}%` : "0%" } }),
+                ),
+                el(
+                  "p.small.quiet.pool-count",
                   null,
-                  face(row.champion),
-                  el("span", null, el("b", null, row.champion), el("small", null, plural(row.games, "game"))),
+                  total ? `${total - lost} of ${plural(total, "game")} left` : "No games this season",
+                ),
+                rows.map((row) =>
+                  el(
+                    "div.option.still",
+                    null,
+                    face(row.champion),
+                    el(
+                      "span",
+                      null,
+                      el("b", null, row.champion),
+                      el("small", null, plural(row.games, "game")),
+                    ),
+                  ),
                 ),
               ),
-          );
-        }),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -434,6 +459,19 @@ export function draftBoard({ index, book, league, series, who }, page) {
     },
     stop: () => clearTimeout(timer),
   };
+}
+
+const FEW = 10; // games a player needs before we speak about what is left of them
+
+/**
+ * Whose usual champions run out first. A count, not a forecast.
+ * @param {{ pool: { name: string }, total: number, lost: number }[]} team
+ */
+function shortest(team) {
+  const [least] = team.filter((p) => p.total >= FEW).sort((a, b) => b.lost / b.total - a.lost / a.total);
+  return least?.lost
+    ? `${least.pool.name} (${least.total - least.lost} of ${plural(least.total, "game")})`
+    : "";
 }
 
 /**
