@@ -1,13 +1,15 @@
-// What this browser remembers until the window is closed. A private window may refuse, then nothing is remembered.
+// What this browser remembers: until the window is closed, or for good. A private window may refuse, then nothing is remembered.
 
-import { privateView } from "./sealed.js";
-const inTab = new Map();
+/** @typedef {"window" | "browser"} HowLong */
+const store = (/** @type {HowLong} */ howLong) => (howLong === "browser" ? localStorage : sessionStorage);
 
-/** @param {string} key */
-export function recall(key) {
-  if (privateView) return inTab.get(key);
+/**
+ * @param {string} key
+ * @param {HowLong} [howLong]
+ */
+export function recall(key, howLong = "window") {
   try {
-    return JSON.parse(sessionStorage.getItem(key) ?? "null");
+    return JSON.parse(store(howLong).getItem(key) ?? "null");
   } catch {
     return null;
   }
@@ -16,14 +18,11 @@ export function recall(key) {
 /**
  * @param {string} key
  * @param {unknown} value
+ * @param {HowLong} [howLong]
  */
-export function remember(key, value) {
-  if (privateView) {
-    inTab.set(key, value);
-    return;
-  }
+export function remember(key, value, howLong = "window") {
   try {
-    sessionStorage.setItem(key, JSON.stringify(value));
+    store(howLong).setItem(key, JSON.stringify(value));
   } catch {
     // then it is gone when the page is left
   }

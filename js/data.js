@@ -1,8 +1,6 @@
 // Loads the files the pipeline has written. Real matches live in data/, which is not in the repository. Without it the
 // app shows the made-up league in league/.
 
-import { privateView, sheetResponse } from "./sealed.js";
-
 /** @import { Index, ScoreBook, SeriesFile } from "./types" */
 
 /** Something the person in front of the screen can act on. */
@@ -20,27 +18,13 @@ export class LoadError extends Error {
 
 /** @type {Map<string, Promise<any>>} */
 const cache = new Map();
-let folder = privateView
-  ? "sealed"
-  : document.documentElement.hasAttribute("data-hosted")
-    ? "league"
-    : "data";
+let folder = "data";
 
 /**
  * @param {string} url
  * @returns {Promise<Response>}
  */
 async function get(url) {
-  if (url.startsWith("sealed/")) {
-    try {
-      return await sheetResponse(url.slice(7));
-    } catch {
-      throw new LoadError(
-        "Could not open the judges’ sheets",
-        "Use the full private link on HTTPS or localhost. Check that the link and the site are from the same build.",
-      );
-    }
-  }
   let response;
   try {
     response = await fetch(url);
@@ -83,7 +67,7 @@ function once(url, read = (response) => response.json()) {
 
 /** The list of matches. Falls back to the made-up league only if there is no real data, not if it fails to load. @returns {Promise<Index>} */
 export async function loadIndex() {
-  if (folder !== "data") return once(`${folder}/index.json`);
+  if (folder === "league") return once("league/index.json");
   try {
     return await once("data/index.json");
   } catch (error) {

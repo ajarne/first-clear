@@ -850,8 +850,8 @@ input::placeholder {
 }
 .board {
   display: grid;
-  grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
-  gap: 2.5rem;
+  grid-template-columns: minmax(0, 23rem) minmax(0, 1fr);
+  gap: 2.2rem;
   align-items: start;
 }
 .roles {
@@ -886,33 +886,346 @@ input::placeholder {
 .chances :is(th, td):last-child {
   padding-right: 0.5rem;
 }
-/* the names need the room: "games" may stick out to the left, over the column that has no heading */
-.roles .chances th:nth-last-child(2) {
-  max-width: 0;
-  direction: rtl;
-}
 .chances td:first-child {
-  overflow: hidden;
   width: 100%;
-  max-width: 0;
-  font-weight: 500;
-  text-overflow: ellipsis;
   white-space: normal;
-}
-.chances td:not(:first-child, :last-child) {
-  color: var(--ink-2);
-}
-/* the bar of a likely ban reaches behind the player */
-.bans td:nth-child(2) {
-  color: var(--ink);
 }
 .chances tbody tr {
   background: linear-gradient(90deg, var(--who-soft) calc(var(--chance) * 100%), var(--raise) 0) no-repeat;
 }
-.page-draft > .segmented {
-  max-width: 100%;
-  flex-wrap: wrap;
+/* the games of the series side by side */
+.gamebar {
+  display: grid;
+  grid-template-columns: auto repeat(var(--games), minmax(0, 1fr));
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.9rem;
 }
+.gamebar > span {
+  margin-right: 0.2rem;
+  color: var(--ink-2);
+}
+.gamebar button {
+  display: grid;
+  grid-template-columns: auto repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+  align-items: center;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+  color: var(--ink-2);
+}
+.gamebar button:hover {
+  background: var(--raise);
+}
+.gamebar button[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--raise);
+  color: var(--ink);
+}
+.gamebar b {
+  font-weight: 600;
+}
+.clash {
+  margin: -0.3rem 0 0.9rem;
+}
+.five-of {
+  --team: var(--us);
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.12rem;
+  padding-bottom: 0.2rem;
+  border-bottom: 0.12rem solid var(--team);
+}
+.five-of.red {
+  --team: var(--them);
+}
+.pick {
+  display: grid;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 0.2rem;
+  background: var(--line);
+}
+.pick .face {
+  width: 100%;
+  height: 100%;
+  border-radius: 0.2rem;
+  font-size: 0.62rem;
+}
+.five-of:not(:has(.face)) {
+  border-color: var(--line);
+}
+.five-of:not(:has(.face)) .pick {
+  opacity: 0.45;
+}
+.pick.twice {
+  outline: 2px solid var(--ink);
+  outline-offset: -1px;
+}
+/* the board: what is locked in is sharp, a guess is out of focus */
+.settings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.75rem;
+  margin-bottom: 1rem;
+}
+.settings + .chips {
+  margin-top: 0;
+}
+.setting {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--ink-2);
+}
+.stage {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 3rem;
+  margin: 0 0 1.5rem;
+  padding: 1.1rem 1.4rem 1.2rem;
+  border-radius: 0.6rem;
+  background: var(--well);
+}
+.side {
+  --team: var(--us);
+  --team-soft: var(--us-soft);
+  padding-top: 0.8rem;
+  border-top: 0.2rem solid var(--line);
+  transition: border-color 0.3s;
+}
+.side.red {
+  --team: var(--them);
+  --team-soft: var(--them-soft);
+}
+.side.active {
+  border-color: var(--team);
+}
+.side header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  min-height: 2.6rem;
+}
+.side h2 span {
+  font-size: 1rem;
+  letter-spacing: 0;
+}
+.banned {
+  display: flex;
+  gap: 0.4rem;
+  list-style: none;
+}
+.banned li {
+  position: relative;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+}
+.banned li:nth-child(4) {
+  margin-left: 0.7rem;
+}
+.banned .face {
+  width: 100%;
+  height: 100%;
+  filter: grayscale(0.85) brightness(0.8);
+}
+.banned li:has(.face)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: linear-gradient(
+    to top right,
+    transparent calc(50% - 0.09rem),
+    #fff calc(50% - 0.09rem) calc(50% + 0.09rem),
+    transparent calc(50% + 0.09rem)
+  );
+}
+.banned .hit {
+  outline: 2px solid var(--team);
+  outline-offset: 1px;
+}
+.banned .due,
+.seats .due .portrait {
+  border-color: var(--team);
+  box-shadow: 0 0 0 0.16rem var(--team-soft);
+}
+.seats {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 0.8rem;
+  list-style: none;
+}
+.seats li {
+  min-width: 0;
+}
+.seats b,
+.seats li > .quiet {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.seats b {
+  margin-top: 0.4rem;
+  font-weight: 600;
+}
+.seats li > .quiet {
+  font-size: 0.95rem;
+}
+.portrait {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 0.45rem;
+  background: var(--raise);
+}
+.portrait .face {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+}
+.open .portrait .face {
+  filter: blur(calc(var(--blur) * 0.75rem)) grayscale(0.35) brightness(0.72);
+  transform: scale(1.18);
+}
+.portrait::after {
+  content: "";
+  position: absolute;
+  inset: 55% 0 0;
+  background: linear-gradient(transparent, rgb(0 0 0 / 0.75));
+}
+.portrait .role {
+  position: absolute;
+  z-index: 1;
+  left: 0.5rem;
+  bottom: 0.3rem;
+  color: #fff;
+  font-size: 0.95rem;
+  text-shadow:
+    0 0 0.4rem #000,
+    0 0 0.15rem #000;
+}
+.taken .portrait {
+  border-color: var(--team);
+}
+.taken .portrait .face {
+  animation: sharpen 0.45s ease-out;
+}
+.seats .hit .portrait {
+  box-shadow: 0 0 0 0.16rem var(--team);
+}
+@keyframes sharpen {
+  from {
+    filter: blur(0.6rem);
+    transform: scale(1.18);
+  }
+}
+.verdict {
+  margin: -0.4rem 0 1.5rem;
+  color: var(--ink);
+  font-size: 1.12rem;
+}
+.turn {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(15rem, 1fr);
+  gap: 1.5rem 3rem;
+  align-items: start;
+}
+.aside {
+  display: grid;
+  gap: 1rem;
+  padding-top: 0.2rem;
+}
+.panel {
+  min-height: 21rem;
+}
+.panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem 2rem;
+}
+.panel > .small {
+  margin-top: 0.9rem;
+}
+.another {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.another input {
+  width: 11.5rem;
+  padding: 0.38rem 0.7rem;
+  border: 1px solid var(--edge);
+  border-radius: 0.35rem;
+  background: var(--page);
+}
+.option {
+  display: grid;
+  grid-template-columns: 2.4rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  margin-top: 0.2rem;
+  padding: 0.32rem 0.55rem;
+  border: 1px solid transparent;
+  border-radius: 0.3rem;
+  background: linear-gradient(90deg, var(--who-soft) calc(var(--chance, 0) * 100%), var(--raise) 0) no-repeat;
+  line-height: 1.25;
+}
+.option b {
+  display: block;
+  font-weight: 500;
+}
+.option small {
+  display: block;
+  color: var(--ink-2);
+  font-size: 0.9rem;
+}
+button.option:hover {
+  border-color: var(--ink);
+}
+.option .lost {
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.option.hot .lost {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.keep {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.keep .link {
+  margin-left: 0.3rem;
+}
+.pools + .pools {
+  margin-top: 1.75rem;
+}
+.pools .pool-meter {
+  margin-top: 0.3rem;
+}
+.pools.red .pool-meter i {
+  background: var(--them);
+}
+.pools.blue .pool-meter i {
+  background: var(--us);
+}
+
 .leaves {
   margin-top: 1.75rem;
   padding-top: 0.6rem;
@@ -1087,7 +1400,8 @@ input::placeholder {
 :root[data-team="us"] .backup b {
   color: var(--them);
 }
-.drill-paper {
+.drill-paper,
+.series-paper {
   display: none;
 }
 .pool {
@@ -1616,7 +1930,7 @@ input::placeholder {
 }
 
 /* --- small screens ------------------------------------------------------------------------------------------------- */
-@media (min-width: 79.01rem) and (max-width: 96rem) {
+@media (min-width: 74.01rem) and (max-width: 96rem) {
   .board {
     grid-template-columns: minmax(0, 17.5rem) minmax(0, 1fr);
     gap: 2rem;
@@ -1626,6 +1940,18 @@ input::placeholder {
   }
   .chances {
     font-size: 0.95rem;
+  }
+}
+@media (min-width: 74.01rem) and (max-width: 79rem) {
+  .board {
+    grid-template-columns: minmax(0, 16rem) minmax(0, 1fr);
+    gap: 1.75rem;
+  }
+  .roles {
+    gap: 0.8rem;
+  }
+  .chances {
+    font-size: 0.92rem;
   }
 }
 @media (max-width: 96rem) {
@@ -1711,12 +2037,17 @@ input::placeholder {
     padding-right: 2.5rem;
   }
 }
-@media (max-width: 79rem) {
+@media (max-width: 78rem) {
+  .settings {
+    column-gap: 1rem;
+  }
+}
+@media (max-width: 74rem) {
   .board {
     grid-template-columns: minmax(0, 1fr);
     gap: 2rem;
   }
-  .bans {
+  .board .bans {
     max-width: 28rem;
   }
 }
@@ -1781,7 +2112,24 @@ input::placeholder {
     padding: 0 0 0.6rem;
   }
 }
+@media (max-width: 52rem) {
+  .pick {
+    display: none;
+  }
+}
 @media (max-width: 40rem) {
+  .gamebar {
+    gap: 0.35rem;
+  }
+  .gamebar button {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.2rem;
+    padding: 0.3rem 0.5rem 0.4rem;
+  }
+  .gamebar b {
+    grid-column: 1 / -1;
+    text-align: center;
+  }
   .match span,
   .way i {
     display: none;
@@ -1847,7 +2195,8 @@ input::placeholder {
 
 @media print {
   .page-draft > :not(.leaves),
-  .leaves > :not(.drill-paper) {
+  .leaves > :not(.drill-paper),
+  .page-draft.series > .leaves {
     display: none;
   }
   .leaves {
@@ -1855,18 +2204,554 @@ input::placeholder {
     padding: 0;
     border: 0;
   }
-  .drill-paper {
+  .drill-paper,
+  .page-draft.series > .series-paper {
     display: block;
   }
   .drill-paper table {
     margin: 1.4rem 0;
   }
-  .drill-paper :is(th, td) {
+  .drill-paper :is(th, td),
+  .series-paper :is(th, td) {
     text-align: left;
+  }
+  .drill-paper :is(th, td) {
     padding-block: 0.5rem;
+  }
+  .series-paper table {
+    table-layout: fixed;
+  }
+  .series-paper th:first-child {
+    padding-left: 0;
+  }
+  .series-paper .games :is(th, td):last-child:nth-child(7) {
+    width: 31%;
+  }
+  .series-paper .games [colspan] {
+    padding-top: 0.75rem;
+    color: var(--ink);
+  }
+  .series-paper td {
+    vertical-align: top;
+    white-space: normal;
+  }
+  .series-paper .left td {
+    width: 50%;
   }
   .write-in {
     height: 2.2rem;
     border-bottom: 1px solid var(--line);
   }
+}
+
+/* --- plan: faces first, sharp for what to expect, out of focus for what will not last -------------------------------- */
+.face {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  overflow: hidden;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 50%;
+  background: var(--raise);
+  color: var(--ink-3);
+  font:
+    600 0.8rem/1 "Barlow Condensed",
+    sans-serif;
+}
+.face.large {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  font-size: 1.8rem;
+}
+.face.small {
+  width: 1.5rem;
+  height: 1.5rem;
+  font-size: 0.7rem;
+}
+.face img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: scale(1.12); /* the pictures come with a dark frame */
+}
+.ours {
+  color: var(--us);
+}
+.page-plan h1 {
+  max-width: 24em;
+}
+.page-plan h1 .ours {
+  display: block;
+  margin-top: 0.2em;
+}
+.odds {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.35rem 1rem;
+  align-items: center;
+  padding: 0.35rem 0 0.4rem;
+}
+.odds b {
+  font-weight: 600;
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+}
+.odds .theirs {
+  color: var(--them);
+}
+.odds p {
+  grid-column: 1 / -1;
+}
+.tug {
+  display: flex;
+  gap: 3px;
+  height: 0.7rem;
+}
+.tug i {
+  border-radius: 0.2rem;
+  background: var(--us);
+}
+.tug i:last-child {
+  flex: 1;
+  background: var(--them);
+}
+.wins {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1rem 3rem;
+  margin-top: 2.5rem;
+}
+.wins p {
+  margin-top: 0.5rem;
+}
+.wins table {
+  align-self: start;
+}
+
+.plan {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 2.4rem 3rem;
+  margin: 1rem 0 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+.plan > * {
+  grid-column: span 6;
+}
+.plan h2 + p {
+  margin-top: 0.4rem;
+}
+.plan .link {
+  display: inline-block;
+  margin-top: 0.9rem;
+}
+.plan ol,
+.plan ul {
+  list-style: none;
+}
+.plan .bans {
+  grid-column: span 7;
+}
+.plan .jungler {
+  grid-column: span 5;
+}
+.plan .picked {
+  grid-column: 1 / -1;
+}
+.quiet {
+  color: var(--ink-2);
+}
+
+.faces {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1.1rem;
+  margin: 1rem 0 0.9rem;
+}
+.faces li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  position: relative;
+}
+/* a square for the picture, so that all names stand on one line */
+.faces .rest::before {
+  content: "";
+  grid-area: 1 / 1 / 2 / 2;
+  aspect-ratio: 1;
+}
+.faces .face,
+.faces .chance-ring {
+  grid-area: 1 / 1 / 2 / 2;
+  place-self: center;
+}
+.faces .face {
+  width: 86%;
+  height: auto;
+  aspect-ratio: 1;
+}
+.faces .chance-ring {
+  z-index: 1;
+  width: 100%;
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 5;
+}
+.faces .chance-ring .on {
+  stroke: var(--who);
+}
+.faces .rest .face {
+  width: 68%;
+}
+.faces .rest .chance-ring {
+  width: 79%;
+}
+.faces b {
+  margin-top: 0.6rem;
+  font-weight: 600;
+  font-size: 1.1rem;
+  line-height: 1.2;
+}
+.faces .chance {
+  font-weight: 600;
+  font-size: 1.45rem;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+.faces .rest .chance {
+  font-size: 1.1rem;
+  line-height: calc(1.25 * 1.45rem);
+}
+.faces .quiet {
+  font-size: 0.9rem;
+  line-height: 1.35;
+  min-height: 1.3em;
+}
+/* the same faces to click on the board, all of one size */
+.faces.even {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+.faces.even li {
+  display: block;
+}
+.faces button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 0.4rem;
+  align-items: baseline;
+  width: 100%;
+  padding: 0.4rem;
+  border-radius: 0.5rem;
+}
+.faces button:hover {
+  background: var(--raise);
+}
+.faces button .face,
+.faces button .chance-ring {
+  grid-area: 1 / 1 / 2 / 3;
+}
+.faces button b,
+.faces button .chance {
+  font-size: 1.05rem;
+}
+.faces .chosen {
+  background: var(--who-soft);
+}
+.faces .miss .face,
+.faces .miss .chance-ring {
+  opacity: 0.35;
+}
+.faces .hit .quiet {
+  color: var(--who);
+  font-weight: 600;
+}
+
+.swing {
+  position: relative;
+  height: 9.5rem;
+  margin: 1.1rem 0 2.2rem;
+}
+.swing svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.swing rect {
+  fill: var(--who-soft);
+}
+.swing line {
+  stroke: var(--line);
+  vector-effect: non-scaling-stroke;
+}
+.swing polyline {
+  fill: none;
+  stroke: var(--who);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.swing span {
+  position: absolute;
+  color: var(--ink-2);
+  font-size: 0.9rem;
+}
+.swing .up {
+  top: 0.15rem;
+  right: 0.3rem;
+}
+.swing .down {
+  right: 0.3rem;
+  bottom: 0.15rem;
+}
+.swing .tick {
+  top: 100%;
+  translate: -50% 0.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.five {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1rem 2rem;
+  margin-top: 0.9rem;
+}
+.five li,
+.rows li,
+.fading li {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  padding: 0.3rem 0;
+}
+.five li > span:nth-child(2) {
+  min-width: 0;
+}
+.five li:first-child {
+  font-size: 1.1rem;
+}
+.five li:first-child .face {
+  width: 3.2rem;
+  height: 3.2rem;
+}
+.five li b,
+.rows li b {
+  margin-left: auto;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.rows ul,
+.fading ul {
+  margin-top: 0.7rem;
+}
+.rows li {
+  border-bottom: 1px solid var(--line);
+  padding: 0.45rem 0;
+}
+.rows li > span:first-child {
+  flex: 1;
+}
+.rows li .ours {
+  display: block;
+}
+.rows li > .quiet {
+  width: 6.2em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.fading ul {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 1.5rem;
+}
+.fading .face {
+  width: 2.8rem;
+  height: 2.8rem;
+  filter: blur(3px) saturate(0.5);
+  opacity: 0.75;
+}
+.fading li > span:last-child {
+  color: var(--ink-2);
+  line-height: 1.3;
+}
+
+@media (max-width: 62rem) {
+  .plan {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .plan > *,
+  .plan .bans,
+  .plan .jungler {
+    grid-column: 1;
+  }
+  .plan .bans {
+    max-width: 40rem;
+  }
+  .five {
+    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  }
+  .wins {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 44rem) {
+  .faces {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.9rem;
+  }
+  .faces li {
+    grid-column: span 2;
+  }
+  .faces .rest {
+    grid-column: span 3;
+    grid-template-columns: 3.4rem 1fr auto;
+    gap: 0 0.5rem;
+    align-items: center;
+  }
+  .faces .rest::before {
+    content: none;
+  }
+  .faces .rest .face,
+  .faces .rest .chance-ring {
+    grid-area: 1 / 1 / 3 / 2;
+    width: 86%;
+  }
+  .faces .rest .chance-ring {
+    width: 100%;
+  }
+  .faces .rest .quiet {
+    grid-column: 2 / -1;
+  }
+  .stage,
+  .turn {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .stage {
+    gap: 1.2rem;
+    padding: 0.8rem 0.8rem 1rem;
+  }
+  .seats {
+    gap: 0.4rem;
+  }
+  .seats b,
+  .seats li > .quiet {
+    font-size: 0.85rem;
+  }
+  .banned li {
+    width: 2rem;
+    height: 2rem;
+  }
+  .banned li:nth-child(4) {
+    margin-left: 0.3rem;
+  }
+  .faces.even {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.4rem;
+  }
+  .faces.even li {
+    grid-column: auto;
+  }
+  .faces button b,
+  .faces button .chance {
+    font-size: 0.95rem;
+  }
+  .settings,
+  .setting {
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+  .settings .segmented button {
+    padding-inline: 0.55rem;
+  }
+  .keep .button {
+    padding-inline: 0.55rem;
+  }
+  .portrait .role {
+    left: 0.25rem;
+    font-size: 0.8rem;
+  }
+  .five,
+  .fading ul {
+    grid-template-columns: 1fr;
+  }
+  .five ol {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  .five li,
+  .five li:first-child {
+    flex-direction: column;
+    gap: 0.2rem;
+    font-size: 1rem;
+    text-align: center;
+  }
+  .five li b {
+    margin: 0;
+  }
+}
+
+/* --- faces in the draft ---------------------------------------------------------------------------------------------- */
+.champ {
+  display: flex;
+  gap: 0.55rem;
+  align-items: center;
+  line-height: 1.2;
+}
+.champ > span:last-child {
+  min-width: 0;
+}
+.champ b {
+  display: block;
+  font-weight: 500;
+}
+.champ small {
+  display: block;
+  color: var(--ink-2);
+  font-size: 0.9rem;
+}
+.champ .face {
+  width: 2.2rem;
+  height: 2.2rem;
+}
+.champ .mark {
+  margin-left: 0.4rem;
+}
+.slot {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+.slot .face,
+.formation .face {
+  width: 2.6rem;
+  height: 2.6rem;
+}
+.deny:has(.face),
+.backup:has(.face) {
+  display: flex;
+  flex-direction: row;
+  gap: 0.65rem;
+  align-items: center;
+  justify-content: start;
+}
+.deny .small,
+.backup .small {
+  display: block;
+  color: var(--ink-2);
+}
+.deny[aria-pressed="true"] .small {
+  color: inherit;
+}
+.deny[aria-pressed="true"] .face {
+  filter: grayscale(1);
+  opacity: 0.6;
 }

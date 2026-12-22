@@ -1,11 +1,11 @@
 // The frame around the pages: address, header, loading, errors.
-import { privateView } from "./sealed.js";
 import { LoadError, loadIndex, loadRecord, loadSeries } from "./data.js";
 import { el, fill } from "./dom.js";
 import { capital, day } from "./format.js";
 import { cautions } from "./model/words.js";
 import { draftPage } from "./pages/draft.js";
 import { mapPage } from "./pages/map.js";
+import { planPage } from "./pages/plan.js";
 import { printPage } from "./pages/print.js";
 import { recordPage } from "./pages/record.js";
 import { sheetPage } from "./pages/sheet.js";
@@ -26,6 +26,7 @@ import { yoursPage } from "./pages/yours.js";
 
 /** @type {Record<string, { name: string, draw: Page, needsMatch: boolean }>} */
 const PAGES = {
+  plan: { name: "Plan", draw: planPage, needsMatch: true },
   sheet: { name: "Sheet", draw: sheetPage, needsMatch: true },
   yours: { name: "Your sheet", draw: yoursPage, needsMatch: false },
   draft: { name: "Draft", draw: draftPage, needsMatch: true },
@@ -45,7 +46,7 @@ const foot = /** @type {HTMLElement} */ (document.getElementById("foot"));
 function address() {
   const [path, query = ""] = location.hash.replace(/^#\/?/, "").split("?");
   const [page = "", id = ""] = path.split("/");
-  return { page: Object.hasOwn(PAGES, page) ? page : "sheet", id, params: new URLSearchParams(query) };
+  return { page: Object.hasOwn(PAGES, page) ? page : "plan", id, params: new URLSearchParams(query) };
 }
 
 /**
@@ -56,6 +57,9 @@ function address() {
 const link = (page, id, params = new URLSearchParams()) =>
   `#/${page}${id ? `/${id}` : ""}${params?.size ? `?${params}` : ""}`;
 
+/** What a button is called. @param {Element | null} e */
+const nameOf = (e) => e?.getAttribute("aria-label") ?? e?.textContent;
+
 /** @type {(() => void) | null} */
 let cleanUp = null;
 let latest = 0;
@@ -65,7 +69,9 @@ let lastPage = "";
 async function route() {
   const turn = ++latest;
   const { page, id, params } = address();
-  const slow = setTimeout(() => fill(view, el("p.lead", { role: "status" }, "Loading")), 600);
+  const slow = setTimeout(() => {
+    if (turn === latest) fill(view, el("p.lead", { role: "status" }, "Loading"));
+  }, 600);
   try {
     const [index, book] = await Promise.all([loadIndex(), loadRecord()]);
     const known = index.series.some((s) => s.id === id);
@@ -74,7 +80,7 @@ async function route() {
     if (turn !== latest) return; // somebody clicked on in the meantime
     // "Game 2" on the same page: stay where we are, and keep the button in the hand of whoever uses the keyboard
     const same = page === lastPage && wanted === lastMatch;
-    const held = same && view.contains(document.activeElement) ? document.activeElement?.textContent : null;
+    const held = same && view.contains(document.activeElement) ? nameOf(document.activeElement) : null;
     [lastPage, lastMatch] = [page, wanted];
     header(index, page, wanted);
     cleanUp?.();
@@ -87,8 +93,9 @@ async function route() {
     caution.hidden = !warned.length;
     fill(caution, el("b", null, "Careful. "), warned.join(" "));
     document.title = `${PAGES[page].name}${PAGES[page].needsMatch ? `, ${series.against}` : ""} - First Clear`;
-    fill(view);
-    view.className = `page-${page}`;
+    // Every page draws into a box of its own. One that is still loading when somebody moves on finishes where nobody sees it.
+    const root = el(`div.page-${page}`);
+    fill(view, root);
     if (!same) scrollTo(0, 0);
     const set = (/** @type {Record<string, string | null>} */ changes) => {
       const next = new URLSearchParams(params);
@@ -98,13 +105,11 @@ async function route() {
     };
     // the made-up league has no record of its own, it shows the real one
     const league = index.league in book.paste.now ? index.league : book.home_league;
-    const done = await PAGES[page].draw(view, { index, book, league, series, params, set, who });
+    const done = await PAGES[page].draw(root, { index, book, league, series, params, set, who });
     if (turn === latest) cleanUp = done ?? null;
     else done?.();
     if (held)
-      [...view.querySelectorAll("button")]
-        .find((b) => b.textContent === held)
-        ?.focus({ preventScroll: true });
+      [...view.querySelectorAll("button")].find((b) => nameOf(b) === held)?.focus({ preventScroll: true });
   } catch (error) {
     if (turn === latest) failed(error);
   } finally {
@@ -167,34 +172,17 @@ function header(index, page, id) {
     );
     fill(match, el("span", { "aria-hidden": "true" }, `${index.us} against`), select);
   } else fill(match);
-  notice.hidden = !index.madeUp && !privateView;
+  notice.hidden = !index.madeUp;
   fill(
     notice,
-    el("b", null, "Made-up league. "),
-    "Teams, players and results are invented, because the real match data may not be shared. The Record page and the league rates on Your sheet are real.",
+    el("b", null, "Practice league. "),
+    "Teams, players and results are invented, for trying out the code without the match data. The Record page and the league rates on Your sheet are real.",
   );
-  if (privateView)
-    fill(
-      notice,
-      el("b", null, "Judges’ view. "),
-      "Private sheets are open in this tab. Reloading returns to the made-up league. ",
-      el(
-        "button.link",
-        {
-          type: "button",
-          onclick: () => {
-            history.replaceState(null, "", location.pathname);
-            location.reload();
-          },
-        },
-        "Close private sheets",
-      ),
-    );
   fill(
     foot,
     index.madeUp
       ? ""
-      : "Numbers about real matches, derived from GRID data, for the judges and organisers of the hackathon. ",
+      : "Counts and forecasts from official match data by GRID. Champion pictures by Riot Games. ",
     "First Clear is an independent fan project. Cloud9, GRID, JetBrains and Riot Games do not endorse it. The views here are independent of Riot Games and everyone involved in making or managing its games. Riot Games and its properties are trademarks or registered trademarks of Riot Games, Inc.",
   );
 }
@@ -217,8 +205,5 @@ bright.addEventListener("click", () => setBright(document.documentElement.datase
 bright.setAttribute("aria-pressed", String(document.documentElement.dataset.theme === "bright"));
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
-addEventListener("hashchange", () => {
-  if (location.hash.startsWith("#unlock=")) location.reload();
-  else void route();
-});
+addEventListener("hashchange", () => void route());
 await route();

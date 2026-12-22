@@ -146,6 +146,18 @@ export function focusRing(canvas, { label, from, to, say, turned }) {
     });
   }
 
+  /**
+   * The same after a moment, unless somebody takes the ring first.
+   * @param {number} goal
+   * @param {number} ms
+   * @param {number} wait
+   */
+  function soon(goal, ms, wait) {
+    stop();
+    const timer = setTimeout(() => go(goal, ms), wait);
+    stop = () => clearTimeout(timer);
+  }
+
   /** @type {{ x: number, f: number, moved: number } | null} */
   let grab = null;
   canvas.addEventListener("pointerdown", (event) => {
@@ -205,6 +217,7 @@ export function focusRing(canvas, { label, from, to, say, turned }) {
   return {
     set,
     go,
+    soon,
     draw,
     get value() {
       return f;
